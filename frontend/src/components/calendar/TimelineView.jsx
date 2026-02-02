@@ -2,7 +2,11 @@ import { useMemo } from "react";
 import { DAY_LABELS, MONTH_LABELS, parseDate, toDateStr } from "../../utils";
 import SlotCard from "./SlotCard";
 
-export default function TimelineView({ slots = [], currentDate }) {
+export default function TimelineView({
+  slots = [],
+  onCardClick,
+  onRegisterClick,
+}) {
   const grouped = useMemo(() => {
     const map = {};
     slots.forEach((slot) => {
@@ -33,7 +37,12 @@ export default function TimelineView({ slots = [], currentDate }) {
 
               <div className="timeline-day-events">
                 {daySlots.map((slot) => (
-                  <SlotCard key={slot.id} slot={slot} />
+                  <SlotCard
+                    key={slot.id}
+                    slot={slot}
+                    onCardClick={onCardClick}
+                    onRegisterClick={onRegisterClick}
+                  />
                 ))}
               </div>
             </div>

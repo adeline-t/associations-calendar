@@ -11,17 +11,24 @@ import {
 
 const RECURRENCE_FREQUENCIES = ["daily", "weekly", "monthly"];
 
-export async function handleRecurrences(request, env, idParam) {
+export async function handleRecurrences(request, env, path) {
   const db = getServiceRoleDatabase(env);
-  const id = idParam ? parseInt(idParam, 10) : null;
-  if (idParam && isNaN(id))
+  
+  // Parse path: /api/recurrences, /api/recurrences/23, /api/recurrences/23/generate
+  const parts = path.split("/").filter(Boolean);
+  const recurrenceId = parts[2] ? parseInt(parts[2], 10) : null;
+  const action = parts[3]; // "generate", etc.
+
+  // Validation de l'ID si présent
+  if (parts[2] && isNaN(recurrenceId)) {
     return jsonResponse({ error: "ID invalide" }, 400, getSecurityHeaders());
+  }
 
   try {
     // -----------------------------
-    // GET all recurrences
+    // GET /api/recurrences
     // -----------------------------
-    if (request.method === "GET" && !id) {
+    if (request.method === "GET" && !recurrenceId) {
       const { data, error } = await db
         .from("recurrences")
         .select(
@@ -42,9 +49,9 @@ export async function handleRecurrences(request, env, idParam) {
     }
 
     // -----------------------------
-    // GET single recurrence with participants
+    // GET /api/recurrences/:id
     // -----------------------------
-    if (request.method === "GET" && id) {
+    if (request.method === "GET" && recurrenceId && !action) {
       const { data, error } = await db
         .from("recurrences")
         .select(
@@ -57,7 +64,7 @@ export async function handleRecurrences(request, env, idParam) {
           )
         `,
         )
-        .eq("id", id)
+        .eq("id", recurrenceId)
         .is("deleted_at", null)
         .single();
 
@@ -66,9 +73,9 @@ export async function handleRecurrences(request, env, idParam) {
     }
 
     // -----------------------------
-    // POST create recurrence
+    // POST /api/recurrences
     // -----------------------------
-    if (request.method === "POST") {
+    if (request.method === "POST" && !recurrenceId) {
       const body = await request.json().catch(() => null);
       if (!body)
         return jsonResponse(
@@ -171,9 +178,9 @@ export async function handleRecurrences(request, env, idParam) {
     }
 
     // -----------------------------
-    // PUT update recurrence
+    // PUT /api/recurrences/:id
     // -----------------------------
-    if (request.method === "PUT" && id) {
+    if (request.method === "PUT" && recurrenceId && !action) {
       const body = await request.json().catch(() => null);
       if (!body)
         return jsonResponse(
@@ -211,7 +218,7 @@ export async function handleRecurrences(request, env, idParam) {
       const { data, error } = await db
         .from("recurrences")
         .update(updateData)
-        .eq("id", id)
+        .eq("id", recurrenceId)
         .is("deleted_at", null)
         .select()
         .single();
@@ -224,13 +231,13 @@ export async function handleRecurrences(request, env, idParam) {
         await db
           .from("recurrence_participants")
           .delete()
-          .eq("recurrence_id", id);
+          .eq("recurrence_id", recurrenceId);
 
         // Ajouter les nouveaux participants
         const participantsToAdd = body.participant_ids
           .filter((userId) => Number.isInteger(userId))
           .map((userId) => ({
-            recurrence_id: id,
+            recurrence_id: recurrenceId,
             user_id: userId,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
@@ -262,7 +269,7 @@ export async function handleRecurrences(request, env, idParam) {
           )
         `,
         )
-        .eq("id", id)
+        .eq("id", recurrenceId)
         .single();
 
       if (fullError)
@@ -272,16 +279,16 @@ export async function handleRecurrences(request, env, idParam) {
     }
 
     // -----------------------------
-    // DELETE soft delete recurrence
+    // DELETE /api/recurrences/:id
     // -----------------------------
-    if (request.method === "DELETE" && id) {
+    if (request.method === "DELETE" && recurrenceId && !action) {
       const { data, error } = await db
         .from("recurrences")
         .update({
           deleted_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         })
-        .eq("id", id)
+        .eq("id", recurrenceId)
         .is("deleted_at", null)
         .select()
         .single();

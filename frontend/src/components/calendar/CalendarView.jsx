@@ -14,7 +14,7 @@ import Modal from "../common/Modal";
 export default function CalendarView() {
   const [view, setView] = useState("timeline");
   const [currentDate, setCurrentDate] = useState(getTodayISO());
-  const [isEventFormOpen, setIsEventFormOpen] = useState(false);
+  const [isEventSlotFormOpen, setIsEventSlotFormOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
   const [editingSlot, setEditingSlot] = useState(null);
 
@@ -26,7 +26,7 @@ export default function CalendarView() {
   }, [view, currentDate, refetchSlots]);
 
   const handleFormSuccess = async () => {
-    setIsEventFormOpen(false);
+    setIsEventSlotFormOpen(false);
     setEditingEvent(null);
     setEditingSlot(null);
 
@@ -35,10 +35,18 @@ export default function CalendarView() {
   };
 
   const handleFormCancel = () => {
-    setIsEventFormOpen(false);
+    setIsEventSlotFormOpen(false);
     setEditingEvent(null);
     setEditingSlot(null);
   };
+
+  const handleCardClick = (slot) => {
+    setEditingEvent(slot.event);
+    setEditingSlot(slot);
+    setIsEventSlotFormOpen(true);
+  };
+
+  const handleRegisterClick = (slot) => {};
 
   return (
     <div className="calendar-page">
@@ -52,7 +60,7 @@ export default function CalendarView() {
           <ViewSelector active={view} onChange={setView} />
           <button
             className="btn btn-primary"
-            onClick={() => setIsEventFormOpen(true)}
+            onClick={() => setIsEventSlotFormOpen(true)}
           >
             <Icons.Add /> Créer un événement
           </button>
@@ -61,13 +69,19 @@ export default function CalendarView() {
 
       <div className="calendar-content">
         {view === "timeline" && (
-          <TimelineView slots={slots} currentDate={currentDate} />
+          <TimelineView
+            slots={slots}
+            onCardClick={handleCardClick}
+            onRegisterClick={handleRegisterClick}
+          />
         )}
         {view === "week" && (
           <WeekView
             slots={slots}
             currentDate={currentDate}
             setCurrentDate={setCurrentDate}
+            onCardClick={handleCardClick}
+            onRegisterClick={handleRegisterClick}
           />
         )}
         {view === "month" && (
@@ -75,11 +89,13 @@ export default function CalendarView() {
             slots={slots}
             currentDate={currentDate}
             setCurrentDate={setCurrentDate}
+            onCardClick={handleCardClick}
+            onRegisterClick={handleRegisterClick}
           />
         )}
       </div>
 
-      {isEventFormOpen && (
+      {isEventSlotFormOpen && (
         <Modal isOpen onClose={handleFormCancel}>
           <EventSlotForm
             event={editingEvent}

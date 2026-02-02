@@ -9,19 +9,54 @@ import {
   handleUnexpectedError,
 } from "../utils/errorHandler.js";
 
-export async function handleslotInstructors(request, env, slotIdParam) {
-  const slotId = slotIdParam ? parseInt(slotIdParam, 10) : null;
-  if (slotIdParam && isNaN(slotId))
+export async function handleslotInstructors(request, env, path) {
+  const db = getServiceRoleDatabase(env);
+
+  // Parse path: /api/instructors, /api/instructors/22, /api/instructors/22/instructor/5
+  const parts = path.split("/").filter(Boolean);
+  const slotId = parts[2] ? parseInt(parts[2], 10) : null;
+  const subResource = parts[3]; // "instructor"
+  const instructorId = parts[4] ? parseInt(parts[4], 10) : null;
+
+  // Validation des IDs si présents
+  if (parts[2] && isNaN(slotId)) {
     return jsonResponse(
-      { error: "ID évènement invalide" },
+      { error: "ID slot invalide" },
       400,
       getSecurityHeaders(),
     );
+  }
 
-  const db = getServiceRoleDatabase(env);
+  if (parts[4] && isNaN(instructorId)) {
+    return jsonResponse(
+      { error: "ID instructeur invalide" },
+      400,
+      getSecurityHeaders(),
+    );
+  }
 
   try {
-    // GET list of instructors for an slot (with user details)
+    // -----------------------------
+    // DELETE /api/instructors/:slotId/instructor/:instructorId
+    // -----------------------------
+    if (request.method === "DELETE" && slotId && subResource === "instructor" && instructorId) {
+      const { error } = await db
+        .from("slot_instructors")
+        .delete()
+        .eq("slot_id", slotId)
+        .eq("instructor_id", instructorId);
+
+      if (error) return handleDatabaseError(error, "instructors.delete", env);
+      return jsonResponse(
+        { message: "Instructeur supprimé" },
+        200,
+        getSecurityHeaders(),
+      );
+    }
+
+    // -----------------------------
+    // GET /api/instructors (all) or /api/instructors/:slotId (filtered by slot)
+    // -----------------------------
     if (request.method === "GET") {
       let query = db.from("slot_instructors").select(
         `
@@ -38,8 +73,9 @@ export async function handleslotInstructors(request, env, slotIdParam) {
       return jsonResponse(data || [], 200, getSecurityHeaders());
     }
 
-    // POST add instructor
-    // POST add instructor(s)
+    // -----------------------------
+    // POST /api/instructors
+    // -----------------------------
     if (request.method === "POST") {
       const body = await request.json().catch(() => null);
       if (!body)
@@ -96,34 +132,6 @@ export async function handleslotInstructors(request, env, slotIdParam) {
       if (error) return handleDatabaseError(error, "instructors.create", env);
 
       return jsonResponse(data, 201, getSecurityHeaders());
-    }
-
-    // DELETE instructor from slot
-    if (
-      request.method === "DELETE" &&
-      slotId &&
-      request.url.includes("/instructor/")
-    ) {
-      const instructorId = parseInt(request.url.split("/instructor/")[1], 10);
-      if (isNaN(instructorId))
-        return jsonResponse(
-          { error: "ID instructeur invalide" },
-          400,
-          getSecurityHeaders(),
-        );
-
-      const { error } = await db
-        .from("slot_instructors")
-        .delete()
-        .eq("slot_id", slotId)
-        .eq("instructor_id", instructorId);
-
-      if (error) return handleDatabaseError(error, "instructors.delete", env);
-      return jsonResponse(
-        { message: "Instructeur supprimé" },
-        200,
-        getSecurityHeaders(),
-      );
     }
 
     return jsonResponse(

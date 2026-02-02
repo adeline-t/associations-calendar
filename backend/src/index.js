@@ -20,9 +20,7 @@ export default {
 
     console.log(`${method} ${path} - ${new Date().toISOString()}`);
 
-    // -----------------------
     // CORS preflight
-    // -----------------------
     if (method === "OPTIONS") {
       return new Response(null, {
         status: 204,
@@ -41,53 +39,49 @@ export default {
       // Users routes
       // -----------------------
       if (path.startsWith("/api/users")) {
-        return handleUsers(request, env, path.split("/")[3]);
+        return handleUsers(request, env, path);
       }
 
       // -----------------------
       // Calendar routes
       // -----------------------
-
-      // Calendar routes
       if (path.startsWith("/api/calendar")) {
-        return handleCalendarView(request, env);
+        return handleCalendarView(request, env, path);
       }
 
-      // Slots CRUD & actions
+      // -----------------------
+      // Slots routes
+      // -----------------------
       if (path.startsWith("/api/slots")) {
-        const parts = path.split("/"); // ex: ["", "api", "calendar", "slots", "123", "cancel"]
-        const slotId = parts[4];
-        const action = parts[5]; // "cancel" ou "full-details" etc.
-
-        if (slotId && action === "cancel") {
-          return handlePlanningSlots(request, env, slotId);
-        }
-
-        if (slotId && action === "full-details") {
-          return handlePlanningSlots(request, env, slotId);
-        }
-
-        return handlePlanningSlots(request, env, slotId || null);
+        return handlePlanningSlots(request, env, path);
       }
 
-      // Events
+      // -----------------------
+      // Events routes
+      // -----------------------
       if (path.startsWith("/api/events")) {
-        return handleEvents(request, env, path.split("/")[4]);
+        return handleEvents(request, env, path);
       }
 
-      // Participants
+      // -----------------------
+      // Participants routes
+      // -----------------------
       if (path.startsWith("/api/participants")) {
-        return handleslotParticipants(request, env, path.split("/")[4]);
+        return handleslotParticipants(request, env, path);
       }
 
-      // Recurrences
-      if (path.startsWith("/api/recurrences")) {
-        return handleRecurrences(request, env, path.split("/")[4]);
-      }
-
-      // Instructors
+      // -----------------------
+      // Instructors routes
+      // -----------------------
       if (path.startsWith("/api/instructors")) {
-        return handleslotInstructors(request, env, path.split("/")[4]);
+        return handleslotInstructors(request, env, path);
+      }
+
+      // -----------------------
+      // Recurrences routes
+      // -----------------------
+      if (path.startsWith("/api/recurrences")) {
+        return handleRecurrences(request, env, path);
       }
 
       // -----------------------
@@ -109,12 +103,7 @@ export default {
       // -----------------------
       // 404
       // -----------------------
-      return jsonResponse(
-        {
-          error: "Route non trouvée",
-        },
-        404,
-      );
+      return jsonResponse({ error: "Route non trouvée" }, 404);
     } catch (error) {
       console.error("Unhandled error:", error);
       return jsonResponse(
@@ -128,9 +117,6 @@ export default {
     }
   },
 
-  // -----------------------
-  // Cron tasks
-  // -----------------------
   async scheduled(event, env, ctx) {
     console.log(`[${new Date().toISOString()}] Cron triggered: ${event.cron}`);
 
@@ -140,7 +126,6 @@ export default {
 
     try {
       await Promise.all([runRecurrenceCron(env)]);
-
       console.log("All cron tasks completed successfully");
     } catch (error) {
       console.error("Cron execution failed:", error);

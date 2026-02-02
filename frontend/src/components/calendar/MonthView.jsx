@@ -8,7 +8,13 @@ import {
 import NavControls from "./NavControls";
 import SlotCard from "./SlotCard";
 
-export default function MonthView({ slots = [], currentDate, setCurrentDate }) {
+export default function MonthView({
+  slots = [],
+  currentDate,
+  setCurrentDate,
+  onCardClick,
+  onRegisterClick,
+}) {
   const [selectedDay, setSelectedDay] = useState(null);
   const currentDt = new Date(currentDate);
   const year = currentDt.getFullYear();
@@ -132,7 +138,12 @@ export default function MonthView({ slots = [], currentDate, setCurrentDate }) {
             <div className="month-detail-body card-body">
               {selectedSlots.length > 0 ? (
                 selectedSlots.map((slot) => (
-                  <SlotCard key={slot.id} slot={slot} />
+                  <SlotCard
+                    key={slot.id}
+                    slot={slot}
+                    onCardClick={onCardClick}
+                    onRegisterClick={onRegisterClick}
+                  />
                 ))
               ) : (
                 <div className="info-banner info">Aucun créneau ce jour</div>

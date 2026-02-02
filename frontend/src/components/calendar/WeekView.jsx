@@ -9,7 +9,13 @@ import {
 import NavControls from "./NavControls";
 import SlotCard from "./SlotCard";
 
-export default function WeekView({ slots = [], currentDate, setCurrentDate }) {
+export default function WeekView({
+  slots = [],
+  currentDate,
+  setCurrentDate,
+  onCardClick,
+  onRegisterClick,
+}) {
   const monday = getMondayOfWeek(currentDate);
   const sunday = new Date(monday);
   sunday.setDate(monday.getDate() + 6);
@@ -81,7 +87,13 @@ export default function WeekView({ slots = [], currentDate, setCurrentDate }) {
 
                 <div className="week-column-body">
                   {daySlots.map((slot) => (
-                    <SlotCard key={slot.id} slot={slot} compact={true} />
+                    <SlotCard
+                      key={slot.id}
+                      slot={slot}
+                      compact={true}
+                      onCardClick={onCardClick}
+                      onRegisterClick={onRegisterClick}
+                    />
                   ))}
                 </div>
               </div>

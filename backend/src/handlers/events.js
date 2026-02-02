@@ -19,20 +19,26 @@ export const EVENT_TYPES = {
 
 export const EVENT_TYPE_VALUES = Object.values(EVENT_TYPES);
 
-export async function handleEvents(request, env, idParam) {
-  const id = idParam ? parseInt(idParam, 10) : null;
-  if (idParam && isNaN(id)) {
+export async function handleEvents(request, env, path) {
+  const db = getServiceRoleDatabase(env);
+  
+  // Parse path: /api/events, /api/events/23, /api/events/23/duplicate
+  const parts = path.split("/").filter(Boolean);
+  const eventId = parts[2] ? parseInt(parts[2], 10) : null;
+  const action = parts[3]; // "duplicate", "archive", etc.
+
+  // Validation de l'ID si présent
+  if (parts[2] && isNaN(eventId)) {
     return jsonResponse({ error: "ID invalide" }, 400, getSecurityHeaders());
   }
 
-  const db = getServiceRoleDatabase(env);
   const eventColumns = ["event_type", "name"];
 
   try {
     // -----------------------------
-    // GET list
+    // GET /api/events
     // -----------------------------
-    if (request.method === "GET" && !id) {
+    if (request.method === "GET" && !eventId) {
       const { data, error } = await db
         .from("events")
         .select("*")
@@ -44,13 +50,13 @@ export async function handleEvents(request, env, idParam) {
     }
 
     // -----------------------------
-    // GET single
+    // GET /api/events/:id
     // -----------------------------
-    if (request.method === "GET" && id) {
+    if (request.method === "GET" && eventId && !action) {
       const { data, error } = await db
         .from("events")
         .select("*")
-        .eq("id", id)
+        .eq("id", eventId)
         .is("deleted_at", null)
         .single();
 
@@ -59,9 +65,9 @@ export async function handleEvents(request, env, idParam) {
     }
 
     // -----------------------------
-    // POST create
+    // POST /api/events
     // -----------------------------
-    if (request.method === "POST") {
+    if (request.method === "POST" && !eventId) {
       const body = await request.json().catch(() => null);
       if (!body)
         return jsonResponse(
@@ -107,9 +113,42 @@ export async function handleEvents(request, env, idParam) {
     }
 
     // -----------------------------
-    // PUT update
+    // POST /api/events/:id/duplicate
     // -----------------------------
-    if (request.method === "PUT" && id) {
+    if (request.method === "POST" && eventId && action === "duplicate") {
+      // Récupérer l'événement source
+      const { data: sourceEvent, error: fetchError } = await db
+        .from("events")
+        .select("*")
+        .eq("id", eventId)
+        .is("deleted_at", null)
+        .single();
+
+      if (fetchError) return handleDatabaseError(fetchError, "events.get", env);
+
+      // Créer une copie
+      const duplicateData = {
+        event_type: sourceEvent.event_type,
+        name: `${sourceEvent.name} (copie)`,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        deleted_at: null,
+      };
+
+      const { data, error } = await db
+        .from("events")
+        .insert(duplicateData)
+        .select()
+        .single();
+      
+      if (error) return handleDatabaseError(error, "events.duplicate", env);
+      return jsonResponse(data, 201, getSecurityHeaders());
+    }
+
+    // -----------------------------
+    // PUT /api/events/:id
+    // -----------------------------
+    if (request.method === "PUT" && eventId && !action) {
       const body = await request.json().catch(() => null);
       if (!body)
         return jsonResponse(
@@ -135,7 +174,7 @@ export async function handleEvents(request, env, idParam) {
       const { data, error } = await db
         .from("events")
         .update(updateData)
-        .eq("id", id)
+        .eq("id", eventId)
         .is("deleted_at", null)
         .select()
         .single();
@@ -145,16 +184,16 @@ export async function handleEvents(request, env, idParam) {
     }
 
     // -----------------------------
-    // DELETE soft delete
+    // DELETE /api/events/:id
     // -----------------------------
-    if (request.method === "DELETE" && id) {
+    if (request.method === "DELETE" && eventId && !action) {
       const { data, error } = await db
         .from("events")
         .update({
           deleted_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         })
-        .eq("id", id)
+        .eq("id", eventId)
         .is("deleted_at", null)
         .select()
         .single();

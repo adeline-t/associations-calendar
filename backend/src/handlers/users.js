@@ -21,11 +21,19 @@ const VALID_USER_TYPES = [
  * /api/users
  * Riders + instructors (user_type)
  */
-export async function handleUsers(request, env, userId = null) {
+export async function handleUsers(request, env, path) {
   const db = getServiceRoleDatabase(env);
   const url = new URL(request.url);
-  const pathParts = url.pathname.split("/").filter(Boolean);
   const clientIP = request.headers.get("CF-Connecting-IP") || "unknown";
+
+  // Parse path: /api/users, /api/users/23
+  const parts = path.split("/").filter(Boolean);
+  const userId = parts[2] ? parseInt(parts[2], 10) : null;
+
+  // Validation de l'ID si présent
+  if (parts[2] && isNaN(userId)) {
+    return jsonResponse({ error: "ID invalide" }, 400, getSecurityHeaders());
+  }
 
   // Rate limit
   if (!checkRateLimit(clientIP, 60, 60000)) {
@@ -68,45 +76,19 @@ export async function handleUsers(request, env, userId = null) {
       }
 
       const { data: users, error } = await query;
-
-      console.log("Request User on", userType, users);
       if (error) return handleDbError(error);
 
       return jsonResponse(users ?? [], 200, getSecurityHeaders());
     }
 
     // --------------------------------------------------
-    // GET /api/users
-    // --------------------------------------------------
-    if (request.method === "GET" && !userId) {
-      const { data: users, error } = await db
-        .from("users")
-        .select("*")
-        .is("deleted_at", null)
-        .order("last_name");
-
-      if (error) return handleDbError(error);
-
-      return jsonResponse(users, 200, getSecurityHeaders());
-    }
-
-    // --------------------------------------------------
     // GET /api/users/:id
     // --------------------------------------------------
     if (request.method === "GET" && userId) {
-      const id = Number(userId);
-      if (!Number.isInteger(id)) {
-        return jsonResponse(
-          { error: "ID invalide" },
-          400,
-          getSecurityHeaders(),
-        );
-      }
-
       const { data, error } = await db
         .from("users")
         .select("*")
-        .eq("id", id)
+        .eq("id", userId)
         .single();
 
       if (error) return handleDbError(error);
@@ -185,12 +167,11 @@ export async function handleUsers(request, env, userId = null) {
     // PUT /api/users/:id
     // --------------------------------------------------
     if (request.method === "PUT" && userId) {
-      const id = Number(userId);
       const body = await request.json().catch(() => null);
 
-      if (!Number.isInteger(id) || !body)
+      if (!body)
         return jsonResponse(
-          { error: "ID ou corps de requête invalide" },
+          { error: "Corps de requête invalide" },
           400,
           getSecurityHeaders(),
         );
@@ -234,7 +215,7 @@ export async function handleUsers(request, env, userId = null) {
       const { data, error } = await db
         .from("users")
         .update(updateData)
-        .eq("id", id)
+        .eq("id", userId)
         .select()
         .single();
 
@@ -247,18 +228,10 @@ export async function handleUsers(request, env, userId = null) {
     // DELETE /api/users/:id (soft delete)
     // --------------------------------------------------
     if (request.method === "DELETE" && userId) {
-      const id = Number(userId);
-      if (!Number.isInteger(id))
-        return jsonResponse(
-          { error: "ID invalide" },
-          400,
-          getSecurityHeaders(),
-        );
-
       const { error } = await db
         .from("users")
         .update({ deleted_at: new Date().toISOString() })
-        .eq("id", id);
+        .eq("id", userId);
 
       if (error) return handleDbError(error);
 

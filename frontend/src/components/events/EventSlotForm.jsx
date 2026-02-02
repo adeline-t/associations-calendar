@@ -16,9 +16,9 @@ export default function EventSlotForm({ event, slot, onCancel, onSuccess }) {
     setFormData,
     teachers,
     toggleInstructor,
+    isEditing,
   } = useEventSlotForm(event, slot, onCancel, onSuccess);
 
-  const isEditing = !!(event && slot);
   const eventTypeOptions = getEventTypeOptions();
 
   return (

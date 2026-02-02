@@ -8,7 +8,7 @@ import {
   handleUnexpectedError,
 } from "../utils/errorHandler.js";
 
-export async function handleCalendarView(request, env) {
+export async function handleCalendarView(request, env, path) {
   if (request.method !== "GET")
     return jsonResponse(
       { error: "Méthode non autorisée" },
@@ -55,7 +55,8 @@ export async function handleCalendarView(request, env) {
         events (id, name, event_type),
         slot_participants (
           id,
-          users (id, first_name, last_name)
+          users (id, first_name, last_name),
+          status
         ),
         slot_instructors (
           id,

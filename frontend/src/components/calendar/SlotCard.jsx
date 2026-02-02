@@ -12,7 +12,12 @@ import {
 import DomainBadge from "../common/DomainBadge.jsx";
 
 /* ─── SlotCard ─────────────────────────────────────────────────── */
-export default function SlotCard({ slot, compact = false }) {
+export default function SlotCard({
+  slot,
+  compact = false,
+  onCardClick,
+  onRegisterClick,
+}) {
   const { slot_date, start_time, end_time, is_all_day, slot_status } = slot;
   const event = slot.event || {};
 
@@ -33,9 +38,24 @@ export default function SlotCard({ slot, compact = false }) {
     ? "Toute la journée"
     : `${formatTime(start_time)} · ${formatDuration(duration)}`;
 
+  const handleCardClick = () => {
+    if (onCardClick) {
+      onCardClick(slot);
+    }
+  };
+
+  const handleRegisterClick = (e) => {
+    e.stopPropagation(); // Empêche la propagation au clic de la card
+    if (onRegisterClick) {
+      onRegisterClick(slot);
+    }
+  };
+
   return (
     <div
       className={`slot-card slot-${event.event_type} ${compact ? "compact" : ""}`}
+      onClick={handleCardClick}
+      style={{ cursor: onCardClick ? "pointer" : "default" }}
     >
       {/* En-tête */}
       <div className="slot-card__header">
@@ -47,7 +67,11 @@ export default function SlotCard({ slot, compact = false }) {
           <div className="slot-card__time">{timeLabel}</div>
         </div>
 
-        {!blocked && <button className="slot-card__cta">S'inscrire</button>}
+        {!blocked && (
+          <button className="slot-card__cta" onClick={handleRegisterClick}>
+            S'inscrire
+          </button>
+        )}
       </div>
 
       {/* Enseignants */}
