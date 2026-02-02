@@ -1,0 +1,283 @@
+/* ============================================
+   HEADER - Navigation principale
+   Desktop & Mobile
+   ============================================ */
+
+@import "../common/variables.css";
+
+/* ============================================
+   HEADER BASE
+   ============================================ */
+
+.header {
+  background: var(--gradient-secondary);
+  border-bottom: 2px solid var(--color-primary);
+  position: sticky;
+  top: 0;
+  z-index: var(--z-dropdown); /* remplace --z-sticky */
+  box-shadow: var(--shadow-sm);
+}
+
+.header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-left: var(--space-7);
+  margin-right: var(--space-7);
+}
+
+/* ============================================
+   DESKTOP HEADER
+   ============================================ */
+
+.header-desktop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6); /* remplace --gap-lg */
+  width: 100%;
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  font-size: var(--font-size-xl);
+  font-weight: 700; /* remplace --font-weight-bold */
+  color: var(--color-text-inverse);
+  margin: var(--space-2);
+  min-height: 100px;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-7);
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4);
+  border-radius: var(--radius-md);
+  color: var(--color-text-inverse);
+  border: 2px solid var(--color-text-inverse);
+  font-weight: 500; /* remplace --font-weight-medium */
+  transition: all 0.2s ease; /* remplace --transition-base */
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  background: var(--color-bg); /* remplace --color-background */
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+}
+
+.nav-link.active {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  border: none;
+}
+
+.mode-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4);
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  transition: all 0.2s ease;
+  color: var(--color-text-inverse);
+  border: none;
+  background: transparent;
+}
+
+/* ============================================
+   MOBILE HEADER
+   ============================================ */
+
+.header-mobile {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .header-desktop {
+    display: none;
+  }
+
+  .header-mobile {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    gap: var(--space-6); /* remplace --gap-lg */
+    padding: var(--space-2) var(--space-3);
+    min-height: 48px; /* remplace --btn-size-md */
+  }
+
+  .header-title-mobile {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1); /* remplace --gap-xs */
+    font-size: var(--font-size-md); /* remplace --font-size-base */
+    font-weight: 700;
+    color: var(--color-text);
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .header-title-mobile span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-menu-toggle {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .mobile-menu-toggle:hover {
+    background: var(--color-secondary-hover); /* remplace --color-bg-hover */
+  }
+
+  .mobile-menu-toggle:active {
+    transform: scale(0.95);
+  }
+}
+
+/* ============================================
+   MOBILE MENU OVERLAY
+   ============================================ */
+
+@media (max-width: 768px) {
+  .mobile-menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 400;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .mobile-menu {
+    position: fixed;
+    top: 48px; /* remplace --btn-size-md */
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    max-width: 80vw;
+    background: var(--color-bg); /* remplace --color-background */
+    box-shadow: var(--shadow-lg); /* remplace --shadow-xl */
+    display: flex;
+    flex-direction: column;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  .mobile-menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .mobile-menu-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4); /* remplace --gap-md */
+  }
+
+  .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4); /* remplace --gap-md */
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: var(--color-text-muted);
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+
+  .mobile-nav-link:hover {
+    background: var(--color-secondary-hover);
+    color: var(--color-primary);
+    border: 2px solid var(--color-primary);
+  }
+
+  .mobile-nav-link.active {
+    background: var(--color-primary);
+    color: var(--color-text-inverse); /* remplace --color-white */
+  }
+}
+
+/* ============================================
+   SAFE AREAS (iPhone notch)
+   ============================================ */
+
+@supports (padding: max(0px)) {
+  @media (max-width: 768px) {
+    .header-container {
+      padding-left: max(var(--space-3), env(safe-area-inset-left));
+      padding-right: max(var(--space-3), env(safe-area-inset-right));
+      padding-top: max(var(--space-2), env(safe-area-inset-top));
+    }
+
+    .mobile-menu {
+      padding-left: env(safe-area-inset-left, 0);
+    }
+  }
+}
+
+/* ============================================
+   TABLET ADJUSTMENTS
+   ============================================ */
+
+@media (max-width: 992px) and (min-width: 769px) {
+  .header-title {
+    font-size: var(--font-size-lg);
+  }
+  .header-nav {
+    gap: var(--space-2); /* remplace --gap-sm */
+  }
+  .nav-link {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-sm);
+  }
+}

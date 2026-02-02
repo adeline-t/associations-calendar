@@ -1,0 +1,302 @@
+/* styles/modal.css */
+@import "./variables.css";
+
+/* ============================================
+   MODALS - Fenêtres modales
+============================================ */
+
+/* ============================================
+   MODAL BASE
+============================================ */
+
+/* Overlay */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal);
+  padding: var(--space-1);
+}
+
+.modal,
+.modal-content {
+  background: var(--gradient-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 100%;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ============================================
+   MODAL SIZES
+============================================ */
+
+.modal--sm {
+  max-width: 400px;
+}
+.modal--md {
+  max-width: 600px;
+}
+.modal--lg {
+  max-width: 900px;
+}
+.modal--xl {
+  max-width: 1400px;
+}
+
+/* ============================================
+   MODAL SECTIONS
+============================================ */
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-4);
+  border-bottom: 1px solid var(--color-border-line);
+  gap: var(--space-3);
+  width: 100%;
+  background: var(--gradient-secondary);
+}
+
+.modal-header-content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1;
+  min-width: 0;
+}
+
+.modal-header .header-actions-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.modal-header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal-header-text h2 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  color: var(--color-text-inverse);
+}
+
+.modal-header h2,
+.modal-header h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  color: var(--color-text-inverse);
+}
+
+.modal-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-inverse);
+  width: 100%;
+}
+
+.modal-title-warning {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-danger);
+}
+
+/* Icon alignment fix */
+.modal-header h2 svg,
+.modal-header h2 i,
+.modal-header h3 svg,
+.modal-header h3 i,
+.modal-title svg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  line-height: 1;
+}
+
+/* Body */
+.modal-body {
+  flex: 1;
+  padding: var(--space-3);
+  overflow-y: auto;
+}
+
+.modal-content-scrollable {
+  padding: var(--space-1);
+}
+
+/* Footer */
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--color-border-line);
+  gap: var(--space-2);
+}
+
+/* ============================================
+   MODAL STATES
+============================================ */
+
+.modal-loading,
+.modal-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+}
+
+.modal-loading p,
+.modal-error p {
+  margin-top: var(--space-2);
+  color: var(--color-text);
+}
+
+.modal-error h3 {
+  margin: var(--space-3) 0 var(--space-2);
+  color: var(--color-danger);
+}
+
+/* ============================================
+   MODAL CARD SPECIFIC
+============================================ */
+
+.modal-card-header {
+  display: flex;
+  align-items: wrap;
+  gap: var(--space-3);
+}
+
+.modal-card-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-round);
+  background: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-inverse);
+  flex-shrink: 0;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-card-meta {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.modal-card-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.modal-card-content {
+  padding: var(--space-4);
+}
+
+.modal-card-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.modal-card-sidebar,
+.modal-card-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ============================================
+   MOBILE MENU – ACTIONS UNIFIÉES
+============================================ */
+
+.mobile-menu-action {
+  width: 100%;
+  justify-content: flex-start;
+  padding: var(--space-3);
+}
+
+.mobile-menu-action svg {
+  font-size: 34px;
+  flex-shrink: 0;
+}
+
+/* ============================================
+   RESPONSIVE
+============================================ */
+
+@media (max-width: 992px) {
+  .modal-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-card-sidebar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .modal {
+    max-width: 95vw;
+  }
+
+  .modal-header {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .modal-footer {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .modal-body {
+    padding: var(--space-2);
+  }
+
+  .modal-card-content {
+    padding: var(--space-3);
+  }
+
+  .modal-card-sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-card-avatar {
+    display: none;
+  }
+
+  .modal-card-header {
+    flex-wrap: wrap;
+    display: flex;
+    gap: var(--space-2);
+  }
+}

@@ -106,7 +106,7 @@ CREATE TABLE public.planning_slots (
         )
 );
 
-CREATE TABLE public.event_participants (
+CREATE TABLE public.slot_participants (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     planning_slot_id integer NOT NULL,
     user_id integer,
@@ -117,13 +117,13 @@ CREATE TABLE public.event_participants (
     deleted_at timestamp
 );
 
-CREATE TABLE public.event_instructors (
+CREATE TABLE public.slot_instructors (
     event_id integer NOT NULL,
     instructor_id integer NOT NULL,
     role text DEFAULT 'instructor',
     created_at timestamp DEFAULT now() NOT NULL,
 
-    CONSTRAINT event_instructors_pkey PRIMARY KEY (event_id, instructor_id)
+    CONSTRAINT slot_instructors_pkey PRIMARY KEY (event_id, instructor_id)
 );
 
 CREATE TABLE public.recurrences (
@@ -154,22 +154,22 @@ ALTER TABLE public.planning_slots
     FOREIGN KEY (event_id) REFERENCES public.events(id)
     ON DELETE CASCADE;
 
-ALTER TABLE public.event_participants
-    ADD CONSTRAINT event_participants_slot_fk
+ALTER TABLE public.slot_participants
+    ADD CONSTRAINT slot_participants_slot_fk
     FOREIGN KEY (planning_slot_id) REFERENCES public.planning_slots(id)
     ON DELETE CASCADE;
 
-ALTER TABLE public.event_participants
-    ADD CONSTRAINT event_participants_user_fk
+ALTER TABLE public.slot_participants
+    ADD CONSTRAINT slot_participants_user_fk
     FOREIGN KEY (user_id) REFERENCES public.users(id);
 
-ALTER TABLE public.event_instructors
-    ADD CONSTRAINT event_instructors_event_fk
+ALTER TABLE public.slot_instructors
+    ADD CONSTRAINT slot_instructors_event_fk
     FOREIGN KEY (event_id) REFERENCES public.events(id)
     ON DELETE CASCADE;
 
-ALTER TABLE public.event_instructors
-    ADD CONSTRAINT event_instructors_user_fk
+ALTER TABLE public.slot_instructors
+    ADD CONSTRAINT slot_instructors_user_fk
     FOREIGN KEY (instructor_id) REFERENCES public.users(id)
     ON DELETE CASCADE;
 
@@ -207,8 +207,8 @@ CREATE TRIGGER trg_planning_slots_updated_at
 BEFORE UPDATE ON public.planning_slots
 FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
-CREATE TRIGGER trg_event_participants_updated_at
-BEFORE UPDATE ON public.event_participants
+CREATE TRIGGER trg_slot_participants_updated_at
+BEFORE UPDATE ON public.slot_participants
 FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 CREATE TRIGGER trg_recurrences_updated_at

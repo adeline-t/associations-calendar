@@ -1,0 +1,44 @@
+/* styles/changelog.css */
+@import "../common/variables.css";
+
+.changelog-content {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.changelog-loading,
+.changelog-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.changelog-h1 {
+  font-size: var(--font-size-xl);
+  margin-top: var(--space-4);
+}
+
+.changelog-h2 {
+  font-size: var(--font-size-lg);
+  margin-top: var(--space-4);
+}
+
+.changelog-h3 {
+  font-size: var(--font-size-md);
+  margin-top: var(--space-3);
+}
+
+.changelog-list {
+  padding-left: var(--space-4);
+}
+
+.changelog-item {
+  margin-bottom: var(--space-1);
+}
+
+.changelog-divider {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: var(--space-4) 0;
+}

@@ -9,7 +9,7 @@ import {
   handleUnexpectedError,
 } from "../utils/errorHandler.js";
 
-export async function handleEventParticipants(request, env, idParam) {
+export async function handleslotParticipants(request, env, idParam) {
   const id = idParam ? parseInt(idParam, 10) : null;
   if (idParam && isNaN(id))
     return jsonResponse({ error: "ID invalide" }, 400, getSecurityHeaders());
@@ -26,7 +26,7 @@ export async function handleEventParticipants(request, env, idParam) {
     // GET list of participants
     if (request.method === "GET" && !id) {
       const { data, error } = await db
-        .from("event_participants")
+        .from("slot_participants")
         .select("*")
         .is("deleted_at", null)
         .order("created_at", { ascending: false });
@@ -37,7 +37,7 @@ export async function handleEventParticipants(request, env, idParam) {
     // GET single participant
     if (request.method === "GET" && id) {
       const { data, error } = await db
-        .from("event_participants")
+        .from("slot_participants")
         .select("*")
         .eq("id", id)
         .is("deleted_at", null)
@@ -75,7 +75,7 @@ export async function handleEventParticipants(request, env, idParam) {
       };
 
       const { data, error } = await db
-        .from("event_participants")
+        .from("slot_participants")
         .insert(insertData)
         .select()
         .single();
@@ -98,7 +98,7 @@ export async function handleEventParticipants(request, env, idParam) {
         if (body[col] !== undefined) updateData[col] = body[col];
 
       const { data, error } = await db
-        .from("event_participants")
+        .from("slot_participants")
         .update(updateData)
         .eq("id", id)
         .is("deleted_at", null)
@@ -111,7 +111,7 @@ export async function handleEventParticipants(request, env, idParam) {
     // DELETE soft-delete participant
     if (request.method === "DELETE" && id) {
       const { data, error } = await db
-        .from("event_participants")
+        .from("slot_participants")
         .update({
           deleted_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),

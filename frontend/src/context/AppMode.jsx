@@ -1,7 +1,7 @@
 import { createContext, useContext, useState } from "react";
 
 const AppModeContext = createContext({
-  mode: null, // 'admin' | 'user' | null
+  mode: "admin", // 'admin' | 'user' | null
   currentUser: null, // { id, name } ou null
   setMode: () => {},
   selectUser: () => {},

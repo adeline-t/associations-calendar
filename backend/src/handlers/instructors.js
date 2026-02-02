@@ -9,7 +9,7 @@ import {
   handleUnexpectedError,
 } from "../utils/errorHandler.js";
 
-export async function handleEventInstructors(request, env, eventIdParam) {
+export async function handleslotInstructors(request, env, eventIdParam) {
   const eventId = eventIdParam ? parseInt(eventIdParam, 10) : null;
   if (eventIdParam && isNaN(eventId))
     return jsonResponse(
@@ -23,7 +23,7 @@ export async function handleEventInstructors(request, env, eventIdParam) {
   try {
     // GET list of instructors for an event (with user details)
     if (request.method === "GET") {
-      let query = db.from("event_instructors").select(
+      let query = db.from("slot_instructors").select(
         `
           *,
           events(*),
@@ -64,7 +64,7 @@ export async function handleEventInstructors(request, env, eventIdParam) {
       };
 
       const { data, error } = await db
-        .from("event_instructors")
+        .from("slot_instructors")
         .insert(insertData)
         .select(
           `
@@ -93,7 +93,7 @@ export async function handleEventInstructors(request, env, eventIdParam) {
         );
 
       const { error } = await db
-        .from("event_instructors")
+        .from("slot_instructors")
         .delete()
         .eq("event_id", eventId)
         .eq("instructor_id", instructorId);

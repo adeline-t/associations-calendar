@@ -1,3 +1,5 @@
 backend/node_modules
 .env*
 vite.config*
+frontend/node_modules
+frontend/dist-dev

@@ -1,0 +1,70 @@
+/* styles/error-boundary.css */
+@import "./variables.css";
+
+.error-boundary {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  background: var(--color-background);
+}
+
+.error-boundary-content {
+  background: white;
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  max-width: 600px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+
+.error-boundary-icon {
+  font-size: 3rem;
+  margin-bottom: var(--space-3);
+}
+
+.error-boundary-message {
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-5);
+}
+
+.error-boundary-details {
+  text-align: left;
+  margin: var(--space-5) 0;
+  padding: var(--space-3);
+  background: #f5f5f5;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.error-boundary-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.error-boundary-stack pre {
+  background: white;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+}
+
+.error-boundary-actions {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: center;
+  margin-top: var(--space-5);
+}
+
+.error-boundary-count {
+  margin-top: var(--space-4);
+  padding: var(--space-2);
+  background: #fff3cd;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+}

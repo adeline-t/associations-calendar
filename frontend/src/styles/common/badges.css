@@ -1,0 +1,140 @@
+/* styles/badges.css */
+@import "./variables.css";
+
+.badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-round);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  background-color: var(--badge-bg-default);
+  color: var(--badge-text-default);
+}
+
+/* Example semantic variations */
+.badge[data-type="admin"] {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+.badge[data-type="inactive"] {
+  background-color: #ddd;
+  color: #666;
+}
+/* styles/badges.css */
+@import "./variables.css";
+
+.badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-round);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  background-color: var(--badge-bg-default);
+  color: var(--badge-text-default);
+}
+
+.badge[data-type="member"] {
+  background-color: var(--badge-color-member-bg);
+  color: var(--badge-color-member-text);
+}
+
+.badge[data-type="teacher"] {
+  background-color: var(--badge-color-teacher-bg);
+  color: var(--badge-color-teacher-text);
+}
+
+.badge[data-type="board_member"] {
+  background-color: var(--badge-color-board_member-bg);
+  color: var(--badge-color-board_member-text);
+}
+
+.badge[data-type="helper"] {
+  background-color: var(--badge-color-helper-bg);
+  color: var(--badge-color-helper-text);
+}
+
+.badge[data-type="student"] {
+  background-color: var(--badge-color-student-bg);
+  color: var(--badge-color-student-text);
+}
+
+/* ACTIVITY STATUS */
+.badge[data-type="active"] {
+  background-color: var(--badge-color-active-bg);
+  color: var(--badge-color-active-text);
+}
+
+.badge[data-type="inactive"] {
+  background-color: var(--badge-color-inactive-bg);
+  color: var(--badge-color-inactive-text);
+}
+
+/* RECURRENCE */
+.badge[data-type="daily"] {
+  background-color: var(--badge-color-daily-bg);
+  color: var(--badge-color-daily-text);
+}
+
+.badge[data-type="weekly"] {
+  background-color: var(--badge-color-weekly-bg);
+  color: var(--badge-color-weekly-text);
+}
+
+.badge[data-type="monthly"] {
+  background-color: var(--badge-color-monthly-bg);
+  color: var(--badge-color-monthly-text);
+}
+
+/* EVENT TYPES */
+.badge[data-type="private_lesson"] {
+  background-color: var(--badge-color-private_lesson-bg);
+  color: var(--badge-color-private_lesson-text);
+}
+
+.badge[data-type="special"] {
+  background-color: var(--badge-color-special-bg);
+  color: var(--badge-color-special-text);
+}
+
+.badge[data-type="blocked"] {
+  background-color: var(--badge-color-blocked-bg);
+  color: var(--badge-color-blocked-text);
+}
+
+.badge[data-type="grouped_lesson"] {
+  background-color: var(--badge-color-grouped_lesson-bg);
+  color: var(--badge-color-grouped_lesson-text);
+}
+
+.badge[data-type="competition"] {
+  background-color: var(--badge-color-competition-bg);
+  color: var(--badge-color-competition-text);
+}
+
+/* SLOT STATUSES */
+.badge[data-type="scheduled"] {
+  background-color: var(--badge-color-scheduled-bg);
+  color: var(--badge-color-scheduled-text);
+}
+
+.badge[data-type="confirmed"] {
+  background-color: var(--badge-color-confirmed-bg);
+  color: var(--badge-color-confirmed-text);
+}
+
+.badge[data-type="completed"] {
+  background-color: var(--badge-color-completed-bg);
+  color: var(--badge-color-completed-text);
+}
+
+.badge[data-type="cancelled"] {
+  background-color: var(--badge-color-cancelled-bg);
+  color: var(--badge-color-cancelled-text);
+}
+
+/* ADMIN */
+.badge[data-type="admin"] {
+  background-color: var(--badge-color-admin-bg);
+  color: var(--badge-color-admin-text);
+}

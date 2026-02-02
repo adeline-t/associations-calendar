@@ -7,9 +7,10 @@ import { handleUsers } from "./handlers/users.js";
 // Calendar
 import { handlePlanningSlots } from "./handlers/slots.js";
 import { handleEvents } from "./handlers/events.js";
-import { handleEventParticipants } from "./handlers/participants.js";
+import { handleslotParticipants } from "./handlers/participants.js";
 import { handleRecurrences } from "./handlers/recurrences.js";
-import { handleEventInstructors } from "./handlers/instructors.js";
+import { handleslotInstructors } from "./handlers/instructors.js";
+import { handleCalendarView } from "./handlers/calendar.js";
 
 export default {
   async fetch(request, env, ctx) {
@@ -47,48 +48,46 @@ export default {
       // Calendar routes
       // -----------------------
 
-      // Week view
-      if (path.startsWith("/api/calendar/week")) {
-        return handleCalendarWeek(request, env);
+      // Calendar routes
+      if (path.startsWith("/api/calendar")) {
+        return handleCalendarView(request, env);
       }
 
-      // Slots
-      if (path === "/api/calendar/slots/scheduled") {
-        return handlePlanningSlots(request, env, null);
-      }
+      // Slots CRUD & actions
+      if (path.startsWith("/api/slots")) {
+        const parts = path.split("/"); // ex: ["", "api", "calendar", "slots", "123", "cancel"]
+        const slotId = parts[4];
+        const action = parts[5]; // "cancel" ou "full-details" etc.
 
-      if (path.match(/^\/api\/calendar\/slots\/\d+\/cancel$/)) {
-        const slotId = path.split("/")[4];
-        return handlePlanningSlots(request, env, slotId);
-      }
+        if (slotId && action === "cancel") {
+          return handlePlanningSlots(request, env, slotId);
+        }
 
-      if (path.match(/^\/api\/calendar\/slots\/\d+\/full-details$/)) {
-        const slotId = path.split("/")[4];
-        return handlePlanningSlots(request, env, slotId);
-      }
+        if (slotId && action === "full-details") {
+          return handlePlanningSlots(request, env, slotId);
+        }
 
-      if (path.startsWith("/api/calendar/slots")) {
-        return handlePlanningSlots(request, env, path.split("/")[4]);
+        return handlePlanningSlots(request, env, slotId || null);
       }
 
       // Events
-      if (path.startsWith("/api/calendar/events")) {
+      if (path.startsWith("/api/events")) {
         return handleEvents(request, env, path.split("/")[4]);
       }
 
       // Participants
-      if (path.startsWith("/api/calendar/participants")) {
-        return handleEventParticipants(request, env, path.split("/")[4]);
+      if (path.startsWith("/api/participants")) {
+        return handleslotParticipants(request, env, path.split("/")[4]);
       }
 
       // Recurrences
-      if (path.startsWith("/api/calendar/recurrences")) {
+      if (path.startsWith("/api/recurrences")) {
         return handleRecurrences(request, env, path.split("/")[4]);
       }
 
       // Instructors
-      if (path.startsWith("/api/calendar/instructors")) {
-        return handleEventInstructors(request, env, path.split("/")[4]);
+      if (path.startsWith("/api/instructors")) {
+        return handleslotInstructors(request, env, path.split("/")[4]);
       }
 
       // -----------------------

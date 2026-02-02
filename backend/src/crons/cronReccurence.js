@@ -1,4 +1,4 @@
-import { getServiceRoleDatabase } from '../db.js';
+import { getServiceRoleDatabase } from "../db.js";
 
 /**
  * Runs the recurrence cron job: generates planning slots and participants
@@ -6,7 +6,7 @@ import { getServiceRoleDatabase } from '../db.js';
  * Architecture:
  * - recurrences.event_id → events.id
  * - planning_slots.event_id → events.id
- * - event_participants.planning_slot_id → planning_slots.id
+ * - slot_participants.planning_slot_id → planning_slots.id
  */
 export async function runRecurrenceCron(env) {
   console.log(`[${new Date().toISOString()}] Recurrence cron started`);
@@ -17,30 +17,35 @@ export async function runRecurrenceCron(env) {
   try {
     // 1️⃣ Fetch all active recurrences linked to an event
     const { data: recurrences, error: recurrencesError } = await db
-      .from('recurrences')
-      .select('*, events(*)')
-      .not('event_id', 'is', null);
+      .from("recurrences")
+      .select("*, events(*)")
+      .not("event_id", "is", null);
 
     if (recurrencesError) {
-      throw new Error(`Error fetching recurrences: ${recurrencesError.message}`);
+      throw new Error(
+        `Error fetching recurrences: ${recurrencesError.message}`,
+      );
     }
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const todayStr = today.toISOString().split('T')[0];
+    const todayStr = today.toISOString().split("T")[0];
 
     for (const rec of recurrences) {
       const eventId = rec.event_id;
 
       // 2️⃣ Fetch existing slots for this event from today onwards
       const { data: existingSlots, error: slotsError } = await db
-        .from('planning_slots')
-        .select('slot_date, start_time, end_time, is_all_day')
-        .eq('event_id', eventId)
-        .gte('slot_date', todayStr);
+        .from("planning_slots")
+        .select("slot_date, start_time, end_time, is_all_day")
+        .eq("event_id", eventId)
+        .gte("slot_date", todayStr);
 
       if (slotsError) {
-        console.error(`Error fetching existing slots for event ${eventId}:`, slotsError);
+        console.error(
+          `Error fetching existing slots for event ${eventId}:`,
+          slotsError,
+        );
         continue;
       }
 
@@ -58,10 +63,14 @@ export async function runRecurrenceCron(env) {
       const nextSlots = generateNextSlots(rec, 12);
 
       // 5️⃣ Filter out already existing slots
-      const slotsToCreate = nextSlots.filter((slot) => !existingSlotKeys.has(buildSlotKey(slot)));
+      const slotsToCreate = nextSlots.filter(
+        (slot) => !existingSlotKeys.has(buildSlotKey(slot)),
+      );
 
       if (slotsToCreate.length === 0) {
-        console.log(`No new slots to create for recurrence ${rec.id} (event ${eventId})`);
+        console.log(
+          `No new slots to create for recurrence ${rec.id} (event ${eventId})`,
+        );
         continue;
       }
 
@@ -69,7 +78,7 @@ export async function runRecurrenceCron(env) {
       const now = new Date().toISOString();
 
       const slotInserts = slotsToCreate.map((slot) => ({
-        slot_status: 'scheduled',
+        slot_status: "scheduled",
         actual_instructor_id: null,
         cancellation_reason: null,
         slot_date: slot.slot_date,
@@ -82,27 +91,33 @@ export async function runRecurrenceCron(env) {
       }));
 
       const { data: insertedSlots, error: insertError } = await db
-        .from('planning_slots')
+        .from("planning_slots")
         .insert(slotInserts)
         .select();
 
       if (insertError) {
-        console.error(`Error inserting slots for event ${eventId}:`, insertError);
+        console.error(
+          `Error inserting slots for event ${eventId}:`,
+          insertError,
+        );
         continue;
       }
 
       console.log(
-        `Created ${insertedSlots.length} new slots for recurrence ${rec.id} (event ${eventId})`
+        `Created ${insertedSlots.length} new slots for recurrence ${rec.id} (event ${eventId})`,
       );
 
       // 7️⃣ Fetch recurrence participants
       const { data: participants, error: participantsError } = await db
-        .from('recurrence_participants')
-        .select('*')
-        .eq('recurrence_id', rec.id);
+        .from("recurrence_participants")
+        .select("*")
+        .eq("recurrence_id", rec.id);
 
       if (participantsError) {
-        console.error(`Error fetching participants for recurrence ${rec.id}:`, participantsError);
+        console.error(
+          `Error fetching participants for recurrence ${rec.id}:`,
+          participantsError,
+        );
         continue;
       }
 
@@ -116,7 +131,7 @@ export async function runRecurrenceCron(env) {
               planning_slot_id: slot.id,
               rider_id: p.rider_id,
               horse_id: p.horse_id,
-              horse_assignment_type: 'automatic',
+              horse_assignment_type: "automatic",
               is_cancelled: false,
               created_at: now,
               updated_at: now,
@@ -125,22 +140,27 @@ export async function runRecurrenceCron(env) {
         }
 
         const { error: participantError } = await db
-          .from('event_participants')
+          .from("slot_participants")
           .insert(participantInserts);
 
         if (participantError) {
-          console.error(`Error inserting participants for event ${eventId}:`, participantError);
+          console.error(
+            `Error inserting participants for event ${eventId}:`,
+            participantError,
+          );
         } else {
           console.log(
-            `Created ${participantInserts.length} participant entries for event ${eventId}`
+            `Created ${participantInserts.length} participant entries for event ${eventId}`,
           );
         }
       }
     }
 
-    console.log(`[${new Date().toISOString()}] Recurrence cron finished successfully`);
+    console.log(
+      `[${new Date().toISOString()}] Recurrence cron finished successfully`,
+    );
   } catch (err) {
-    console.error('Recurrence cron error:', err);
+    console.error("Recurrence cron error:", err);
     throw err; // Re-throw pour que Cloudflare le log comme failed
   }
 }
@@ -163,7 +183,7 @@ function generateNextSlots(rec, weeksAhead = 12) {
     const dayOfWeek = currentDay.getDay() === 0 ? 7 : currentDay.getDay();
     if (!rec.week_days?.includes(dayOfWeek)) continue;
 
-    const slotDate = currentDay.toISOString().split('T')[0];
+    const slotDate = currentDay.toISOString().split("T")[0];
 
     if (!rec.is_all_day) {
       slots.push({
@@ -175,8 +195,8 @@ function generateNextSlots(rec, weeksAhead = 12) {
     } else {
       slots.push({
         slot_date: slotDate,
-        start_time: '00:00:00',
-        end_time: '23:59:59',
+        start_time: "00:00:00",
+        end_time: "23:59:59",
         is_all_day: true,
       });
     }

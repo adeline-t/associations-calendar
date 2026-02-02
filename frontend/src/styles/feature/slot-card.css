@@ -1,0 +1,156 @@
+@import "../common/variables.css";
+
+/* ───────────────────────────── */
+/* SLOT CARD */
+/* ───────────────────────────── */
+
+.slot-card {
+  position: relative;
+  background: var(--color-background);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  transition: all 0.2s;
+  cursor: default;
+  overflow: hidden;
+}
+
+/* ───────────────────────────── */
+/* SLOT CARD – Event Type Borders */
+/* ───────────────────────────── */
+
+.slot-private_lesson {
+  border-left: 4px solid var(--badge-color-private_lesson-bg);
+}
+
+.slot-special {
+  border-left: 4px solid var(--badge-color-special-bg);
+}
+
+.slot-blocked {
+  border-left: 4px solid var(--badge-color-blocked-bg);
+}
+
+.slot-grouped_lesson {
+  border-left: 4px solid var(--badge-color-grouped_lesson-bg);
+}
+
+.slot-competition {
+  border-left: 4px solid var(--badge-color-competition-bg);
+}
+
+.slot-card:hover {
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
+
+/* Optional compact version */
+.slot-card.compact {
+  padding: var(--space-2);
+  font-size: 12px;
+}
+
+/* Header */
+.slot-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.slot-card__title {
+  flex: 1;
+}
+
+.slot-card__name {
+  display: flex;
+  align-content: center;
+  gap: var(--space-3);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slot-card__time {
+  font-size: 14px;
+  color: var(--color-text);
+  margin-top: 2px;
+}
+
+.slot-card__status {
+  margin-top: 2px;
+}
+
+/* CTA button */
+.slot-card__cta {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 20px;
+  border: none;
+  background: var(--color-primary);
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.slot-card__cta:hover {
+  filter: brightness(1.1);
+}
+
+/* Instructors */
+.slot-card__instructors {
+  font-size: 14px;
+  color: var(--color-text);
+  margin-top: var(--space-2);
+}
+
+/* Participants */
+.slot-card__participants {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: 12px;
+  color: var(--color-text);
+}
+
+.slot-card__avatars {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.slot-card__avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-background);
+  border: 1.5px solid var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--color-primary);
+  position: relative;
+  margin-left: -6px;
+}
+
+.slot-card__avatar--more {
+  background: var(--color-muted);
+  color: white;
+}
+
+/* Slot info (optional detailed display) */
+.slot-card__info {
+  font-size: 13px;
+  color: var(--color-text);
+  margin-top: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
