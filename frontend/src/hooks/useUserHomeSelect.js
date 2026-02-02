@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useAppMode } from "../context/AppMode";
 import userService from "../services/userService";
-import { isActive } from "../utils";
+import { isActive, sortUsersByName } from "../utils";
 
 /**
  * Hook pour fournir les cavaliers actifs et gérer le user courant
@@ -23,7 +23,7 @@ export function useUserHomeSelect() {
       const actifs = users.filter((r) =>
         isActive(r.activity_start_date, r.activity_end_date),
       );
-      setActiveUsers(actifs);
+      setActiveUsers(sortUsersByName(actifs));
     } catch (err) {
       console.error("Erreur lors du chargement des utilisateurs :", err);
       setActiveUsers([]);

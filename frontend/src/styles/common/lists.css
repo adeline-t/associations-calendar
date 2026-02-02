@@ -20,3 +20,43 @@
 .list-messages {
   margin-bottom: var(--space-3);
 }
+
+/* User Selector List */
+.user-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.user-list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.user-list-item:hover {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+.user-list-item:last-child {
+  border-bottom: none;
+}
+
+.user-name {
+  font-weight: 500;
+  color: var(--color-text);
+}
+.user-list-item:hover .user-name {
+  font-weight: 500;
+  color: white;
+}
+
+.user-type {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}

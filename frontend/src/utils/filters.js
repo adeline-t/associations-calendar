@@ -71,8 +71,8 @@ export function sortUsersByName(users, order = "asc") {
   if (!Array.isArray(users)) return [];
 
   return [...users].sort((a, b) => {
-    const nameA = `${a.last_name || ""} ${a.first_name || ""}`.toLowerCase();
-    const nameB = `${b.last_name || ""} ${b.first_name || ""}`.toLowerCase();
+    const nameA = `${a.first_name || ""} ${a.last_name || ""}`.toLowerCase();
+    const nameB = `${b.first_name || ""} ${b.last_name || ""}`.toLowerCase();
     return order === "desc"
       ? nameB.localeCompare(nameA)
       : nameA.localeCompare(nameB);

@@ -2,24 +2,13 @@ import { useState, useMemo } from "react";
 import PropTypes from "prop-types";
 import Modal from "../common/Modal";
 import { useUserHomeSelect } from "../../hooks/useUserHomeSelect";
-import { getUserTypeLabel, USER_TYPES } from "../../utils";
-import { FILTER_STATUS } from "../../utils";
-import { Icons } from "../../utils/icons";
-
-// Map des icônes par type de cavalier
-const USER_TYPE_ICONS = {
-  [USER_TYPES.BOARD_MEMBER]: Icons.BoardMember,
-  [USER_TYPES.MEMBER]: Icons.Member,
-  [USER_TYPES.HELPER]: Icons.Helper,
-  [USER_TYPES.STUDENT]: Icons.User,
-  [USER_TYPES.TEACHER]: Icons.Teacher,
-};
+import { getUserTypeLabel, USER_TYPES, FILTER_STATUS } from "../../utils";
 
 export default function UserSelectorModal({ isOpen, onClose }) {
   const { activeUsers, loading, selectUser } = useUserHomeSelect();
   const [userTypeFilter, setUserTypeFilter] = useState(FILTER_STATUS.ALL);
 
-  // --- Filtre les users selon le userTypeFilter ---
+  // Filtre les users selon le userTypeFilter
   const filteredUsers = useMemo(() => {
     if (userTypeFilter === FILTER_STATUS.ALL) return activeUsers;
     return activeUsers.filter((u) => u.user_type === userTypeFilter);
@@ -30,7 +19,7 @@ export default function UserSelectorModal({ isOpen, onClose }) {
     onClose();
   };
 
-  // --- Generate filter pills dynamically ---
+  // Generate filter pills dynamically
   const filterOptions = useMemo(() => {
     const types = Object.values(USER_TYPES);
     return [FILTER_STATUS.ALL, ...types];
@@ -71,30 +60,25 @@ export default function UserSelectorModal({ isOpen, onClose }) {
               </div>
             )}
 
-            {/* Users List */}
+            {/* Simple User List */}
             <div className="user-selector-list">
               {filteredUsers.length > 0 ? (
-                filteredUsers.map((user) => {
-                  const Icon = USER_TYPE_ICONS[user.user_type] || Icons.User;
-                  return (
-                    <div
+                <ul className="user-list">
+                  {filteredUsers.map((user) => (
+                    <li
                       key={user.id}
-                      className="user-selector-card"
+                      className="user-list-item"
                       onClick={() => handleSelectUser(user)}
                     >
-                      <div className="user-selector-icon">
-                        <Icon />
-                      </div>
-                      <div className="user-selector-info">
-                        <div className="user-selector-name">{user.name}</div>
-                        <div className="user-selector-type">
-                          {getUserTypeLabel(user.user_type)}
-                        </div>
-                      </div>
-                      <div className="user-selector-chevron">›</div>
-                    </div>
-                  );
-                })
+                      <span className="user-name">
+                        {user.first_name} {user.last_name}
+                      </span>
+                      <span className="user-type">
+                        {getUserTypeLabel(user.user_type)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               ) : (
                 <div className="empty-state-small">
                   <p>Aucun utilisateur correspondant au filtre.</p>
