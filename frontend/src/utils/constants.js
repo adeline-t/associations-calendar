@@ -212,3 +212,29 @@ export function getStatusOptions() {
     label,
   }));
 }
+
+export const PARTICIPANT_STATUSES = {
+  PENDING: "pending",
+  PRESENT: "present",
+  CANCELLED: "cancelled",
+  ABSENT_UNJUSTIFIED: "absent_unjustified",
+  EXCLUDED: "excluded",
+  OBSERVER: "observer",
+};
+
+export const PARTICIPANT_STATUS_CONFIG = {
+  pending: { label: "En attente", icon: Icons.Pending },
+  present: { label: "Présent", icon: Icons.Present },
+  cancelled: { label: "Annulé", icon: Icons.Cancelled },
+  absent_unjustified: { label: "Absent", icon: Icons.Unjustified },
+  excluded: { label: "Exclu", icon: Icons.Excluded },
+  observer: { label: "Observateur", icon: Icons.Obverver },
+};
+
+export function getParticipantStatusLabel(status) {
+  return PARTICIPANT_STATUS_CONFIG[status]?.label || status;
+}
+
+export function getParticipantCount(participants) {
+  return participants.length;
+}

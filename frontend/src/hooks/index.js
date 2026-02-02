@@ -4,7 +4,7 @@
 
 // Calendar & Events
 export * from "./useCalendarSlots.js";
-export * from "./useEventSlotForm.js";
+export * from "./useEventSlotCard.js";
 
 // Users
 export * from "./useUserDetails.js";

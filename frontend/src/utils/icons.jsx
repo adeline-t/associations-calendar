@@ -42,8 +42,11 @@ import {
   FaBell,
   FaHandHoldingHeart,
   FaUserPlus,
+  FaHourglassHalf,
+  FaCommentSlash,
+  FaUserSlash,
 } from "react-icons/fa";
-import { FaBoltLightning } from "react-icons/fa6";
+import { FaBoltLightning, FaCircleCheck } from "react-icons/fa6";
 
 export const Icons = {
   Add: FaPlus,
@@ -96,6 +99,12 @@ export const Icons = {
   BoardMember: FaBell,
   Helper: FaHandHoldingHeart,
   AppIcon: FaCalendarDay,
+  Obverver: FaEye,
+  Pending: FaHourglassHalf,
+  Present: FaCircleCheck,
+  Cancelled: FaBan,
+  Unjustified: FaCommentSlash,
+  Excluded: FaUserSlash,
 };
 
 export const renderIcon = (Icon, props = {}) => {

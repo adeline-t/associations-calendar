@@ -35,14 +35,57 @@ export const managementService = {
 
   // -----------------
   // Participants
+  // GET /participants?slot_id=123
+  getParticipantsBySlot: (slotId) =>
+    api
+      .get("/participants", { params: { slot_id: slotId } })
+      .then((r) => r.data),
+
   getAllParticipants: () => api.get("/participants").then((r) => r.data),
+
   getParticipant: (id) => api.get(`/participants/${id}`).then((r) => r.data),
+
+  // POST /participants - Single participant (legacy)
   addParticipant: (payload) =>
     api.post("/participants", payload).then((r) => r.data),
+
+  // POST /participants - Multiple participants with custom status
+  addParticipants: (slotId, participants) =>
+    api
+      .post("/participants", {
+        slot_id: slotId,
+        slot_participants: participants, // [{ user_id, status }, ...]
+      })
+      .then((r) => r.data),
+
+  // POST /participants - Multiple participants with same status (legacy)
+  addParticipantsByIds: (slotId, userIds, status = "pending") =>
+    api
+      .post("/participants", {
+        slot_id: slotId,
+        user_ids: userIds,
+        status: status,
+      })
+      .then((r) => r.data),
+
+  // PUT /participants/:id
   updateParticipant: (id, payload) =>
     api.put(`/participants/${id}`, payload).then((r) => r.data),
+
+  // PUT /participants/:id/status
+  updateParticipantStatus: (id, status) =>
+    api.put(`/participants/${id}/status`, { status }).then((r) => r.data),
+
+  // DELETE /participants/:id
   removeParticipant: (id) =>
     api.delete(`/participants/${id}`).then((r) => r.data),
+
+  // DELETE multiple participants
+  removeParticipants: async (participantIds) => {
+    return Promise.all(
+      participantIds.map((id) => api.delete(`/participants/${id}`)),
+    ).then((results) => results.map((r) => r.data));
+  },
 
   // -----------------
   // Recurrences
@@ -62,11 +105,9 @@ export const managementService = {
     return api.get("/instructors", { params }).then((r) => r.data);
   },
 
-  // Single instructor assignment (kept for backward compatibility)
   assignInstructor: (payload) =>
     api.post("/instructors", payload).then((r) => r.data),
 
-  // Bulk instructor assignment
   assignInstructors: (slotId, instructorIds) =>
     api
       .post("/instructors", {
@@ -80,7 +121,6 @@ export const managementService = {
       .delete(`/instructors/${eventId}/instructor/${instructorId}`)
       .then((r) => r.data),
 
-  // Bulk remove instructors
   removeInstructors: async (eventId, instructorIds) => {
     return Promise.all(
       instructorIds.map((instructorId) =>

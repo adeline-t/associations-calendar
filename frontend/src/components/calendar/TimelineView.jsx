@@ -6,6 +6,7 @@ export default function TimelineView({
   slots = [],
   onCardClick,
   onRegisterClick,
+  onCardDelete,
 }) {
   const grouped = useMemo(() => {
     const map = {};
@@ -42,6 +43,7 @@ export default function TimelineView({
                     slot={slot}
                     onCardClick={onCardClick}
                     onRegisterClick={onRegisterClick}
+                    onDeleteClick={onCardDelete}
                   />
                 ))}
               </div>

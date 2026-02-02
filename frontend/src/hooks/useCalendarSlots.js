@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { calendarService } from "../services/calendarService";
+import managementService from "../services/managementService";
 
 /**
  * slots = [
@@ -13,8 +14,6 @@ import { calendarService } from "../services/calendarService";
  *     event: { id, name, event_type },
  *     participants: [],
  *     instructors: [],
- *     _optimistic?: boolean,
- *     _status?: "pending" | "confirmed" | "conflict"
  *   }
  * ]
  */
@@ -29,70 +28,28 @@ export function useCalendarSlots() {
     setIsSyncing(true);
     try {
       const data = await calendarService.getCalendarView(from, to);
-      setSlots(data); // data is slot-normalized
+      setSlots(data);
     } finally {
       setIsSyncing(false);
     }
   }, []);
 
   /* ============================
-     OPTIMISTIC ADD
+     DELETE SLOT
      ============================ */
-  const addOptimisticSlot = useCallback(({ slot, event }) => {
-    const tempId = `tmp-${crypto.randomUUID()}`;
-    const optimisticSlot = {
-      id: tempId,
-      slot_date: slot.slot_date,
-      start_time: slot.start_time,
-      end_time: slot.end_time,
-      is_all_day: slot.is_all_day ?? false,
-      slot_status: slot.slot_status ?? "scheduled",
-      event: event ?? null,
-      participants: slot.participants ?? [],
-      instructors: slot.instructors ?? [],
-      _optimistic: true,
-      _status: "pending",
-    };
-
-    setSlots((prev) => [...prev, optimisticSlot]);
-    return tempId;
-  }, []);
-
-  /* ============================
-     CONFIRMATION
-     ============================ */
-  const confirmSlot = useCallback((tempId, confirmedSlot) => {
-    setSlots((prev) =>
-      prev.map((s) =>
-        s.id === tempId
-          ? { ...confirmedSlot, _optimistic: false, _status: "confirmed" }
-          : s,
-      ),
-    );
-  }, []);
-
-  /* ============================
-     CONFLICT / ROLLBACK
-     ============================ */
-  const markSlotConflict = useCallback((tempId, message) => {
-    setSlots((prev) =>
-      prev.map((s) =>
-        s.id === tempId ? { ...s, _status: "conflict", _error: message } : s,
-      ),
-    );
-  }, []);
-
-  const rollbackSlot = useCallback((tempId) => {
-    setSlots((prev) => prev.filter((s) => s.id !== tempId));
+  const handleDeleteEventSlot = useCallback(async (slotId) => {
+    setIsSyncing(true);
+    try {
+      await managementService.deleteSlot(slotId);
+    } finally {
+      setIsSyncing(false);
+    }
   }, []);
 
   return {
     slots,
     isSyncing,
     refetchSlots,
-    addOptimisticSlot,
-    confirmSlot,
-    markSlotConflict,
-    rollbackSlot,
+    handleDeleteEventSlot,
   };
 }

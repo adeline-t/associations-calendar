@@ -8,8 +8,10 @@ import {
   getStatusConfig,
   formatDate,
   getEventTypeLabel,
+  Icons,
 } from "../../utils";
 import DomainBadge from "../common/DomainBadge.jsx";
+import { useAppMode } from "../../context/AppMode.jsx";
 
 /* ─── SlotCard ─────────────────────────────────────────────────── */
 export default function SlotCard({
@@ -17,7 +19,9 @@ export default function SlotCard({
   compact = false,
   onCardClick,
   onRegisterClick,
+  onDeleteClick,
 }) {
+  const { mode, currentUser } = useAppMode();
   const { slot_date, start_time, end_time, is_all_day, slot_status } = slot;
   const event = slot.event || {};
 
@@ -51,6 +55,13 @@ export default function SlotCard({
     }
   };
 
+  const handleDeleteClick = (e) => {
+    e.stopPropagation(); // Empêche la propagation au clic de la card
+    if (onDeleteClick) {
+      onDeleteClick(slot);
+    }
+  };
+
   return (
     <div
       className={`slot-card slot-${event.event_type} ${compact ? "compact" : ""}`}
@@ -67,7 +78,7 @@ export default function SlotCard({
           <div className="slot-card__time">{timeLabel}</div>
         </div>
 
-        {!blocked && (
+        {!blocked && currentUser && (
           <button className="slot-card__cta" onClick={handleRegisterClick}>
             S'inscrire
           </button>
@@ -134,6 +145,18 @@ export default function SlotCard({
           <DomainBadge config={getStatusConfig(slot_status)} />
         </div>
       </div>
+
+      {/* Bouton de suppression */}
+      {onDeleteClick && (
+        <button
+          className="slot-card__delete-btn"
+          onClick={handleDeleteClick}
+          title="Supprimer ce créneau"
+          aria-label="Supprimer ce créneau"
+        >
+          <Icons.Delete />
+        </button>
+      )}
     </div>
   );
 }

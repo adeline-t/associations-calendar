@@ -11,18 +11,14 @@ import {
 
 export async function handleslotParticipants(request, env, path) {
   const db = getServiceRoleDatabase(env);
-
-  // Parse path: /api/participants, /api/participants/23, /api/participants/23/cancel
   const parts = path.split("/").filter(Boolean);
   const participantId = parts[2] ? parseInt(parts[2], 10) : null;
-  const action = parts[3]; // "cancel", "mark-absent", etc.
+  const action = parts[3];
 
-  // Validation de l'ID si présent
   if (parts[2] && isNaN(participantId)) {
     return jsonResponse({ error: "ID invalide" }, 400, getSecurityHeaders());
   }
 
-  const participantColumns = ["planning_slot_id", "user_id", "status"];
   const PARTICIPANT_STATUSES = {
     PRESENT: "present",
     CANCELLED: "cancelled",
@@ -33,58 +29,32 @@ export async function handleslotParticipants(request, env, path) {
   };
 
   try {
-    // -----------------------------
-    // PUT /api/participants/:id/cancel
-    // -----------------------------
-    if (request.method === "PUT" && participantId && action === "cancel") {
-      const { data, error } = await db
-        .from("slot_participants")
-        .update({
-          status: PARTICIPANT_STATUSES.CANCELLED,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", participantId)
-        .is("deleted_at", null)
-        .select()
-        .single();
-
-      if (error) return handleDatabaseError(error, "participants.cancel", env);
-      return jsonResponse(data, 200, getSecurityHeaders());
-    }
-
-    // -----------------------------
-    // PUT /api/participants/:id/mark-absent
-    // -----------------------------
-    if (request.method === "PUT" && participantId && action === "mark-absent") {
-      const body = await request.json().catch(() => null);
-      const isUnjustified = body?.is_unjustified ?? false;
-
-      const { data, error } = await db
-        .from("slot_participants")
-        .update({
-          status: PARTICIPANT_STATUSES.ABSENT_UNJUSTIFIED,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", participantId)
-        .is("deleted_at", null)
-        .select()
-        .single();
-
-      if (error)
-        return handleDatabaseError(error, "participants.mark-absent", env);
-      return jsonResponse(data, 200, getSecurityHeaders());
-    }
-
-    // -----------------------------
-    // GET /api/participants
-    // -----------------------------
+    // GET /api/participants?slot_id=123
     if (request.method === "GET" && !participantId) {
-      const { data, error } = await db
+      const url = new URL(request.url);
+      const slotId = url.searchParams.get("slot_id");
+
+      let query = db
         .from("slot_participants")
-        .select("*")
+        .select(
+          `
+          *,
+          users:user_id (
+            id,
+            first_name,
+            last_name,
+            email
+          )
+        `,
+        )
         .is("deleted_at", null)
         .order("created_at", { ascending: false });
 
+      if (slotId) {
+        query = query.eq("slot_id", parseInt(slotId, 10));
+      }
+
+      const { data, error } = await query;
       if (error) return handleDatabaseError(error, "participants.list", env);
       return jsonResponse(data || [], 200, getSecurityHeaders());
     }
@@ -105,7 +75,7 @@ export async function handleslotParticipants(request, env, path) {
     }
 
     // -----------------------------
-    // POST /api/participants
+    // POST /api/participants - BATCH SUPPORT
     // -----------------------------
     if (request.method === "POST" && !participantId) {
       const body = await request.json().catch(() => null);
@@ -116,31 +86,126 @@ export async function handleslotParticipants(request, env, path) {
           getSecurityHeaders(),
         );
 
-      const missing = validateRequired(["planning_slot_id"], body);
-      if (missing)
+      if (!body.slot_id) {
         return jsonResponse(
-          { error: `Champs requis: ${missing}` },
+          { error: "Champs requis: slot_id" },
           400,
           getSecurityHeaders(),
         );
+      }
 
-      const insertData = {
-        planning_slot_id: body.planning_slot_id,
-        user_id: body.user_id || null,
-        status: body.status ?? PARTICIPANT_STATUSES.PENDING,
+      // Support both formats:
+      // 1. { slot_id, slot_participants: [{ user_id, status }, ...] }
+      // 2. { slot_id, user_id, status } (legacy single format)
+      let participants = [];
+
+      if (body.slot_participants && Array.isArray(body.slot_participants)) {
+        // New format with array of participants
+        participants = body.slot_participants;
+      } else if (body.user_id) {
+        // Legacy format with single user
+        participants = [
+          {
+            user_id: body.user_id,
+            status: body.status,
+          },
+        ];
+      } else if (body.user_ids && Array.isArray(body.user_ids)) {
+        // Legacy format with array of user IDs
+        participants = body.user_ids.map((userId) => ({
+          user_id: userId,
+          status: body.status,
+        }));
+      }
+
+      if (participants.length === 0) {
+        return jsonResponse(
+          {
+            error:
+              "Au moins un participant requis (slot_participants, user_id ou user_ids)",
+          },
+          400,
+          getSecurityHeaders(),
+        );
+      }
+
+      // Validate each participant has user_id
+      for (const participant of participants) {
+        if (!participant.user_id) {
+          return jsonResponse(
+            { error: "Chaque participant doit avoir un user_id" },
+            400,
+            getSecurityHeaders(),
+          );
+        }
+      }
+
+      // Prepare bulk insert data
+      const insertData = participants.map((participant) => ({
+        slot_id: body.slot_id,
+        user_id: participant.user_id,
+        status: participant.status ?? PARTICIPANT_STATUSES.PENDING,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         deleted_at: null,
-      };
+      }));
 
       const { data, error } = await db
         .from("slot_participants")
         .insert(insertData)
-        .select()
-        .single();
+        .select(
+          `
+          *,
+          users:user_id (
+            id,
+            first_name,
+            last_name,
+            email,
+            user_type
+          )
+        `,
+        );
 
       if (error) return handleDatabaseError(error, "participants.create", env);
       return jsonResponse(data, 201, getSecurityHeaders());
+    }
+
+    // PUT /api/participants/:id/status
+    if (request.method === "PUT" && participantId && action === "status") {
+      const body = await request.json().catch(() => null);
+      if (!body?.status) {
+        return jsonResponse(
+          { error: "Status requis" },
+          400,
+          getSecurityHeaders(),
+        );
+      }
+
+      const { data, error } = await db
+        .from("slot_participants")
+        .update({
+          status: body.status,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", participantId)
+        .is("deleted_at", null)
+        .select(
+          `
+          *,
+          users:user_id (
+            id,
+            first_name,
+            last_name,
+            email,
+            user_type
+          )
+        `,
+        )
+        .single();
+
+      if (error)
+        return handleDatabaseError(error, "participants.updateStatus", env);
+      return jsonResponse(data, 200, getSecurityHeaders());
     }
 
     // -----------------------------
@@ -156,15 +221,26 @@ export async function handleslotParticipants(request, env, path) {
         );
 
       const updateData = { updated_at: new Date().toISOString() };
-      for (const col of participantColumns)
-        if (body[col] !== undefined) updateData[col] = body[col];
+      if (body.status !== undefined) updateData.status = body.status;
+      if (body.user_id !== undefined) updateData.user_id = body.user_id;
 
       const { data, error } = await db
         .from("slot_participants")
         .update(updateData)
         .eq("id", participantId)
         .is("deleted_at", null)
-        .select()
+        .select(
+          `
+          *,
+          users:user_id (
+            id,
+            first_name,
+            last_name,
+            email,
+            user_type
+          )
+        `,
+        )
         .single();
 
       if (error) return handleDatabaseError(error, "participants.update", env);

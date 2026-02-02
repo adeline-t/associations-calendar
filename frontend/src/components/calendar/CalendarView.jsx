@@ -8,17 +8,20 @@ import MonthView from "./MonthView";
 import WeekView from "./WeekView";
 import TimelineView from "./TimelineView";
 import ViewSelector from "./ViewSelector";
-import EventSlotForm from "../events/EventSlotForm";
+import EventSlotCard from "../events/EventSlotCard";
 import Modal from "../common/Modal";
+import DeleteConfirmationModal from "../common/DeleteConfirmationModal";
 
 export default function CalendarView() {
   const [view, setView] = useState("timeline");
   const [currentDate, setCurrentDate] = useState(getTodayISO());
-  const [isEventSlotFormOpen, setIsEventSlotFormOpen] = useState(false);
+  const [isEventSlotCardOpen, setIsEventSlotCardOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
   const [editingSlot, setEditingSlot] = useState(null);
+  const [isDeleteSlotOpen, setIsDeleteSlotOpen] = useState(false);
 
-  const { slots, refetchSlots } = useCalendarSlots();
+  const { slots, isSyncing, refetchSlots, handleDeleteEventSlot } =
+    useCalendarSlots();
 
   useEffect(() => {
     const { from, to } = getCalendarRange(view, currentDate);
@@ -26,7 +29,7 @@ export default function CalendarView() {
   }, [view, currentDate, refetchSlots]);
 
   const handleFormSuccess = async () => {
-    setIsEventSlotFormOpen(false);
+    setIsEventSlotCardOpen(false);
     setEditingEvent(null);
     setEditingSlot(null);
 
@@ -35,7 +38,7 @@ export default function CalendarView() {
   };
 
   const handleFormCancel = () => {
-    setIsEventSlotFormOpen(false);
+    setIsEventSlotCardOpen(false);
     setEditingEvent(null);
     setEditingSlot(null);
   };
@@ -43,10 +46,34 @@ export default function CalendarView() {
   const handleCardClick = (slot) => {
     setEditingEvent(slot.event);
     setEditingSlot(slot);
-    setIsEventSlotFormOpen(true);
+    setIsEventSlotCardOpen(true);
   };
 
   const handleRegisterClick = (slot) => {};
+
+  const handleCardDelete = (slot) => {
+    setEditingEvent(slot.event);
+    setEditingSlot(slot);
+    setIsDeleteSlotOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    try {
+      await handleDeleteEventSlot(editingSlot.id);
+
+      // Refetch après la suppression
+      const { from, to } = getCalendarRange(view, currentDate);
+      await refetchSlots(format(from, "yyyy-MM-dd"), format(to, "yyyy-MM-dd"));
+
+      // Fermer la modal et nettoyer l'état
+      setIsDeleteSlotOpen(false);
+      setEditingEvent(null);
+      setEditingSlot(null);
+    } catch (error) {
+      console.error("Erreur lors de la suppression du créneau:", error);
+      // Vous pouvez ajouter une notification d'erreur ici
+    }
+  };
 
   return (
     <div className="calendar-page">
@@ -60,19 +87,19 @@ export default function CalendarView() {
           <ViewSelector active={view} onChange={setView} />
           <button
             className="btn btn-primary"
-            onClick={() => setIsEventSlotFormOpen(true)}
+            onClick={() => setIsEventSlotCardOpen(true)}
           >
             <Icons.Add /> Créer un événement
           </button>
         </div>
       </div>
-
       <div className="calendar-content">
         {view === "timeline" && (
           <TimelineView
             slots={slots}
             onCardClick={handleCardClick}
             onRegisterClick={handleRegisterClick}
+            onCardDelete={handleCardDelete}
           />
         )}
         {view === "week" && (
@@ -82,6 +109,7 @@ export default function CalendarView() {
             setCurrentDate={setCurrentDate}
             onCardClick={handleCardClick}
             onRegisterClick={handleRegisterClick}
+            onCardDelete={handleCardDelete}
           />
         )}
         {view === "month" && (
@@ -91,13 +119,13 @@ export default function CalendarView() {
             setCurrentDate={setCurrentDate}
             onCardClick={handleCardClick}
             onRegisterClick={handleRegisterClick}
+            onCardDelete={handleCardDelete}
           />
         )}
       </div>
-
-      {isEventSlotFormOpen && (
+      {isEventSlotCardOpen && (
         <Modal isOpen onClose={handleFormCancel}>
-          <EventSlotForm
+          <EventSlotCard
             event={editingEvent}
             slot={editingSlot}
             onCancel={handleFormCancel}
@@ -105,6 +133,13 @@ export default function CalendarView() {
           />
         </Modal>
       )}
+      <DeleteConfirmationModal
+        isOpen={isDeleteSlotOpen}
+        onClose={handleFormCancel}
+        onDelete={handleConfirmDelete}
+        itemType="event"
+        itemName={editingEvent?.name ?? ""}
+      />
     </div>
   );
 }

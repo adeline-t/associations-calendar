@@ -15,6 +15,7 @@ export default function WeekView({
   setCurrentDate,
   onCardClick,
   onRegisterClick,
+  onCardDelete,
 }) {
   const monday = getMondayOfWeek(currentDate);
   const sunday = new Date(monday);
@@ -93,6 +94,7 @@ export default function WeekView({
                       compact={true}
                       onCardClick={onCardClick}
                       onRegisterClick={onRegisterClick}
+                      onDeleteClick={onCardDelete}
                     />
                   ))}
                 </div>

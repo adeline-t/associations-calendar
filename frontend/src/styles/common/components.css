@@ -30,9 +30,7 @@
 
 /* Cards */
 .card {
-  background-color: var(--color-background);
   border-radius: var(--radius-lg);
-  padding: var(--space-4);
   box-shadow: var(--shadow-sm);
 }
 

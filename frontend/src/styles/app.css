@@ -1,4 +1,5 @@
 /* Common styles */
+@import "./common/utilities.css";
 @import "./common/reset.css";
 @import "./common/base.css";
 @import "./common/buttons.css";
@@ -7,7 +8,6 @@
 @import "./common/badges.css";
 @import "./common/pills.css";
 @import "./common/errors.css";
-@import "./common/utilities.css";
 @import "./common/alerts.css";
 @import "./common/lists.css";
 @import "./common/table.css";
@@ -23,3 +23,4 @@
 @import "./feature/slot-card.css";
 @import "./feature/calendar.css";
 @import "./feature/instructors.css";
+@import "./feature/participants.css";

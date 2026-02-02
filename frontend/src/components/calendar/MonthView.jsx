@@ -14,6 +14,7 @@ export default function MonthView({
   setCurrentDate,
   onCardClick,
   onRegisterClick,
+  onCardDelete,
 }) {
   const [selectedDay, setSelectedDay] = useState(null);
   const currentDt = new Date(currentDate);
@@ -143,6 +144,7 @@ export default function MonthView({
                     slot={slot}
                     onCardClick={onCardClick}
                     onRegisterClick={onRegisterClick}
+                    onDeleteClick={onCardDelete}
                   />
                 ))
               ) : (
