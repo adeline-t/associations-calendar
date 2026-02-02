@@ -14,6 +14,8 @@ export default function EventSlotForm({ event, slot, onCancel, onSuccess }) {
     resetForm,
     setErrors,
     setFormData,
+    teachers,
+    toggleInstructor,
   } = useEventSlotForm(event, slot, onCancel, onSuccess);
 
   const isEditing = !!(event && slot);
@@ -138,6 +140,24 @@ export default function EventSlotForm({ event, slot, onCancel, onSuccess }) {
             </div>
           </div>
         )}
+        <div className="form-group">
+          <label>Instructeurs</label>
+          <div className="instructors-buttons">
+            {teachers.map((t) => {
+              const selected = formData.instructor_ids.includes(t.id);
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={`instructor-btn ${selected ? "selected" : ""}`}
+                  onClick={() => toggleInstructor(t.id)}
+                >
+                  {t.first_name} {t.last_name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {/* Submit Error */}
         {errors.submit && (

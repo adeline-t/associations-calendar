@@ -179,6 +179,11 @@
 /* WEEK VIEW */
 /* ───────────────────────────── */
 
+.week-view {
+  max-width: 100%;
+  margin: 0 auto;
+}
+
 .week-grid {
   display: grid;
   gap: var(--space-3);
@@ -204,12 +209,13 @@
   background: #f6f6fa;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .week-column.today .week-column-header {
   background: var(--color-primary);
   color: white;
+  gap: var(--space-2);
 }
 
 /* ───────────────────────────── */
@@ -254,45 +260,208 @@
 /* ───────────────────────────── */
 /* MONTH VIEW */
 /* ───────────────────────────── */
+.month-view {
+  max-width: 90%;
+  margin: 0 auto;
+}
+
+.month-day-labels {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  padding-left: 24px;
+  padding-right: 24px;
+}
 
 .month-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  gap: var(--space-2);
 }
 
 .month-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   min-height: 62px;
-  border-radius: var(--radius-sm);
-  padding: 5px 4px;
+  padding: 5px 4px 4px;
+  border-radius: var(--radius-md);
+
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  background: #fafafa;
+
   cursor: pointer;
-  transition: all 0.15s;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
-.month-day.today {
-  border-color: var(--color-primary);
+.month-day:hover {
+  background: #f0f4ff;
 }
 
-.month-day.selected {
-  border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 10%, white);
-}
-
+/* Outside current month */
 .month-day.outside {
+  background: #f7f7fa;
   opacity: 0.35;
   cursor: default;
+}
+
+.month-day.outside:hover {
+  background: #f7f7fa;
+}
+
+/* Selected day */
+.month-day.selected {
+  background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+  border: 1.5px solid var(--color-primary);
+}
+
+/* =========================
+   Day number
+   ========================= */
+
+.month-day-number {
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  margin-bottom: 3px;
+  color: #1a1a2e;
+  width: 20px;
+}
+
+/* Today number emphasis */
+.month-day-number.today {
+  font-weight: 800;
+  color: white;
+  background-color: var(--color-primary);
+  border-radius: var(--radius-round);
+}
+
+/* Outside month number */
+.month-day.outside .month-day-number {
+  color: #aaa;
+}
+
+/* =========================
+   Slots / indicators
+   ========================= */
+
+.month-day-slots {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 2px;
+  width: 100%;
+}
+
+/* Event color bar */
+.month-slot-bar {
+  height: 4px;
+  width: 40px;
+  border-radius: 2px;
+  opacity: 0.85;
+}
+
+/* "+X more" indicator */
+.month-slot-more {
+  font-size: 8px;
+  color: var(--color-text);
+  text-align: center;
+  margin-top: 1px;
+}
+
+/* ───────────────────────────── */
+/* MONTH SLOT BAR – Event Types  */
+/* ───────────────────────────── */
+
+.month-slot-bar {
+  height: 4px;
+  border-radius: 2px;
+  opacity: 0.85;
+  background-color: var(--color-muted);
+}
+
+/* Private lesson */
+.month-slot-bar[data-type="private_lesson"] {
+  background-color: var(--badge-color-private_lesson-bg);
+}
+
+/* Special */
+.month-slot-bar[data-type="special"] {
+  background-color: var(--badge-color-special-bg);
+}
+
+/* Blocked */
+.month-slot-bar[data-type="blocked"] {
+  background-color: var(--badge-color-blocked-bg);
+}
+
+/* Grouped lesson */
+.month-slot-bar[data-type="grouped_lesson"] {
+  background-color: var(--badge-color-grouped_lesson-bg);
+}
+
+/* Competition */
+.month-slot-bar[data-type="competition"] {
+  background-color: var(--badge-color-competition-bg);
 }
 
 /* Detail panel */
 
 .month-detail {
   margin-top: var(--space-5);
-  background: var(--color-background);
+  background: var(--color-surface);
+  backdrop-filter: blur(10px);
+  padding: var(--space-6);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-lg);
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+/* ============================================
+   MONTH DETAIL → CARD ADAPTATION
+============================================ */
+
+.month-detail {
+  margin: 0;
+}
+
+/* Close button aligned with card system */
+.month-detail-close {
+  background: transparent;
+  border: none;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  padding: 0;
+}
+
+.month-detail-close:hover {
+  color: var(--color-text);
+}
+
+/* Slot list spacing */
+.month-detail-body.card-body {
+  gap: var(--space-3);
+}
+
+/* Placeholder card */
+.month-detail-placeholder.info-card {
+  text-align: center;
+}
+
+.month-detail-placeholder .info-card-body {
+  align-items: center;
+  justify-content: center;
+}
+
+.month-detail-placeholder .info-icon {
+  font-size: 32px;
 }
 
 /* Header */

@@ -56,10 +56,37 @@ export const managementService = {
     api.delete(`/recurrences/${id}`).then((r) => r.data),
 
   // -----------------
-  // Instructors (for events/slots)
-  getAllInstructors: (eventId = null) => {
+  // Event instructors
+  getslotInstructors: async (eventId = null) => {
     const params = eventId ? { event_id: eventId } : {};
     return api.get("/instructors", { params }).then((r) => r.data);
+  },
+
+  // Single instructor assignment (kept for backward compatibility)
+  assignInstructor: (payload) =>
+    api.post("/instructors", payload).then((r) => r.data),
+
+  // Bulk instructor assignment
+  assignInstructors: (slotId, instructorIds) =>
+    api
+      .post("/instructors", {
+        slot_id: slotId,
+        instructor_ids: instructorIds,
+      })
+      .then((r) => r.data),
+
+  removeInstructor: (eventId, instructorId) =>
+    api
+      .delete(`/instructors/${eventId}/instructor/${instructorId}`)
+      .then((r) => r.data),
+
+  // Bulk remove instructors
+  removeInstructors: async (eventId, instructorIds) => {
+    return Promise.all(
+      instructorIds.map((instructorId) =>
+        api.delete(`/instructors/${eventId}/instructor/${instructorId}`),
+      ),
+    ).then((results) => results.map((r) => r.data));
   },
 };
 

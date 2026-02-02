@@ -18,7 +18,7 @@ export default function WeekView({ slots = [], currentDate, setCurrentDate }) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const label = `${monday.getDate()} – ${sunday.getDate()} ${MONTH_LABELS[sunday.getMonth()]} ${sunday.getFullYear()}`;
+  const weekRangeLabel = `${monday.getDate()} – ${sunday.getDate()} ${MONTH_LABELS[sunday.getMonth()]} ${sunday.getFullYear()}`;
 
   const goWeek = (dir) => {
     const d = new Date(currentDate);
@@ -35,7 +35,7 @@ export default function WeekView({ slots = [], currentDate, setCurrentDate }) {
   return (
     <div className="week-view">
       <NavControls
-        label={label}
+        label={weekRangeLabel}
         onPrev={() => goWeek(-1)}
         onNext={() => goWeek(1)}
       />
@@ -70,19 +70,18 @@ export default function WeekView({ slots = [], currentDate, setCurrentDate }) {
                 <div className="week-column-header">
                   <div className="week-day-badge">
                     <span className="week-day-label">
-                      {DAY_LABELS[dayIndex]}
+                      {DAY_LABELS[dayIndex]} {day.getDate()}
                     </span>
-                    <span className="week-day-number">{day.getDate()}</span>
                   </div>
                   <span className="week-day-count">
-                    {daySlots.length} événement
+                    • {daySlots.length} événement
                     {daySlots.length !== 1 ? "s" : ""}
                   </span>
                 </div>
 
                 <div className="week-column-body">
                   {daySlots.map((slot) => (
-                    <SlotCard key={slot.id} slot={slot} />
+                    <SlotCard key={slot.id} slot={slot} compact={true} />
                   ))}
                 </div>
               </div>

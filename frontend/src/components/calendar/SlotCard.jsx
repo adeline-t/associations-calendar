@@ -40,14 +40,11 @@ export default function SlotCard({ slot, compact = false }) {
       {/* En-tête */}
       <div className="slot-card__header">
         <div className="slot-card__title">
-          <div className="slot-card__name">
+          <div className={`slot-card__name ${compact ? "compact" : ""}`}>
             {event.name || getEventTypeLabel(event.event_type)}{" "}
             <DomainBadge config={getEventTypeConfig(event.event_type)} />
           </div>
           <div className="slot-card__time">{timeLabel}</div>
-          <div className="slot-card__status">
-            <DomainBadge config={getStatusConfig(slot_status)} />
-          </div>
         </div>
 
         {!blocked && <button className="slot-card__cta">S'inscrire</button>}
@@ -109,6 +106,9 @@ export default function SlotCard({ slot, compact = false }) {
         ) : (
           "Journée complète"
         )}
+        <div className="slot-card__status">
+          <DomainBadge config={getStatusConfig(slot_status)} />
+        </div>
       </div>
     </div>
   );

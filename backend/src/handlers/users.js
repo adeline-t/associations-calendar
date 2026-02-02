@@ -42,6 +42,40 @@ export async function handleUsers(request, env, userId = null) {
 
   try {
     // --------------------------------------------------
+    // GET /api/users (with optional ?user_type=xxx filter)
+    // --------------------------------------------------
+    if (request.method === "GET" && !userId) {
+      const userType = url.searchParams.get("user_type");
+
+      let query = db
+        .from("users")
+        .select("*")
+        .is("deleted_at", null)
+        .order("last_name");
+
+      // Apply filter if user_type is provided
+      if (userType) {
+        if (!VALID_USER_TYPES.includes(userType)) {
+          return jsonResponse(
+            {
+              error: `user_type invalide. Valeurs: ${VALID_USER_TYPES.join(", ")}`,
+            },
+            400,
+            getSecurityHeaders(),
+          );
+        }
+        query = query.eq("user_type", userType);
+      }
+
+      const { data: users, error } = await query;
+
+      console.log("Request User on", userType, users);
+      if (error) return handleDbError(error);
+
+      return jsonResponse(users ?? [], 200, getSecurityHeaders());
+    }
+
+    // --------------------------------------------------
     // GET /api/users
     // --------------------------------------------------
     if (request.method === "GET" && !userId) {

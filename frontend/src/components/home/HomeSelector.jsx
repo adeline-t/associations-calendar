@@ -28,22 +28,23 @@ export default function HomeSelector() {
 
         <div className="home-selector-actions">
           <button className="profile-card" onClick={selectUser}>
-            <Icons.User />
-            <div>
+            <div className="profile-card-title">
+              <Icons.User />
+
               <strong>Utilisateur</strong>
-              <span>Accès planning & consultation</span>
             </div>
+            <span>Accès planning & consultation</span>
           </button>
 
           <button
             className="profile-card admin"
             onClick={() => setShowAdminModal(true)}
           >
-            <Icons.Settings />
-            <div>
+            <div className="profile-card-title">
+              <Icons.Settings />
               <strong>Administrateur</strong>
-              <span>Gestion complète du panning</span>
             </div>
+            <span>Gestion complète du panning</span>
           </button>
         </div>
       </div>

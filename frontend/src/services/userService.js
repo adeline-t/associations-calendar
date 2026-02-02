@@ -59,8 +59,12 @@ export const userService = {
     return api.put(`/users/${id}`, payload).then((r) => r.data);
   },
 
-  getByType: async (userType) =>
-    api.get("/users", { params: { user_type: userType } }).then((r) => r.data),
+  getByType: async (userType) => {
+    const response = await api.get("/users", {
+      params: { user_type: userType },
+    });
+    return response.data;
+  },
 
   getTeachers: () => userService.getByType(USER_TYPES.TEACHER),
   getMembers: () => userService.getByType(USER_TYPES.MEMBER),
@@ -80,20 +84,6 @@ export const userService = {
   },
 
   getUserTypes: () => Object.values(USER_TYPES),
-
-  // -----------------
-  // Event instructors
-  getslotInstructors: async (eventId = null) => {
-    const params = eventId ? { event_id: eventId } : {};
-    return api.get("/instructors", { params }).then((r) => r.data);
-  },
-
-  assignInstructor: (payload) =>
-    api.post("/instructors", payload).then((r) => r.data),
-  removeInstructor: (eventId, instructorId) =>
-    api
-      .delete(`/instructors/${eventId}/instructor/${instructorId}`)
-      .then((r) => r.data),
 };
 
 export default userService;

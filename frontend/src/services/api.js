@@ -18,8 +18,17 @@ export const api = axios.create({
 // -------------------------------------------------------
 // Logging & interceptors
 const logRequest = (prefix) => (config) => {
-  console.log(`🟢 ${prefix}: ${config.method?.toUpperCase()} ${config.url}`);
-  if (config.data) console.log(`📤 ${prefix} Data:`, config.data);
+  const method = config.method?.toUpperCase();
+  console.log(`🟢 ${prefix}: ${method} ${config.url}`);
+
+  if (config.params && Object.keys(config.params).length > 0) {
+    console.log(`📥 ${prefix} Params:`, config.params);
+  }
+
+  if (config.data) {
+    console.log(`📤 ${prefix} Data:`, config.data);
+  }
+
   return config;
 };
 
@@ -39,7 +48,22 @@ const handleResponseError = (prefix) => (error) => {
   return Promise.reject(handleApiError(error));
 };
 
-api.interceptors.response.use((r) => r, handleResponseError("API"));
+api.interceptors.response.use((response) => {
+  // Extra info
+  const { status, statusText, headers, config, data } = response;
+
+  console.log("🟢 API Response:");
+  console.log("URL:", config.url);
+  console.log("Method:", config.method?.toUpperCase());
+  console.log("Status:", status, statusText);
+  console.log("Headers:", headers);
+  console.log("Data:", data);
+
+  // Tu peux enrichir la réponse avant de la renvoyer
+  return {
+    ...response,
+  };
+}, handleResponseError("API"));
 
 // -------------------------------------------------------
 // Unified error handler

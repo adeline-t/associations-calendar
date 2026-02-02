@@ -35,3 +35,73 @@
   padding: var(--space-4);
   box-shadow: var(--shadow-sm);
 }
+
+/* ─────────────────────────────────────────────
+   Navigation semaine
+   ───────────────────────────────────────────── */
+
+.nav-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface, #f5f6f8);
+  border: 1px solid var(--color-border, #e1e3e8);
+  border-radius: var(--radius-lg);
+}
+
+/* Label semaine */
+.nav-label {
+  min-width: 180px;
+  text-align: center;
+
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  letter-spacing: 0.2px;
+}
+
+/* Boutons */
+.nav-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+
+  border-radius: 50%;
+  border: none;
+  background: var(--color-background, #ffffff);
+  color: var(--color-text-muted, #6b7280);
+
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.nav-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Hover */
+.nav-button:hover {
+  background: var(--color-primary-soft, #eef2ff);
+  color: var(--color-primary, #4f46e5);
+}
+
+/* Active (clic) */
+.nav-button:active {
+  transform: scale(0.95);
+}
+
+/* Focus clavier */
+.nav-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

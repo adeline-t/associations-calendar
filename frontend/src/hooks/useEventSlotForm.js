@@ -2,13 +2,8 @@ import { useEffect, useState, useMemo } from "react";
 import { EVENT_TYPES, getTodayISO, SLOT_STATUSES } from "../utils";
 import { validateEventForm } from "../utils/validators.js";
 import { managementService } from "../services/managementService.js";
+import { userService } from "../services/userService.js";
 
-/**
- * Custom hook pour gérer le formulaire d'un event + son slot
- * @param {Object} event  - Event à éditer (optionnel)
- * @param {Object} slot   - Slot à éditer (optionnel)
- * @param {Function} onCancel - Callback annulation
- */
 export function useEventSlotForm(event, slot, onCancel, onSuccess) {
   const initialFormData = useMemo(
     () => ({
@@ -18,6 +13,7 @@ export function useEventSlotForm(event, slot, onCancel, onSuccess) {
       start_time: "19:00",
       end_time: "22:00",
       is_all_day: false,
+      instructor_ids: [], // ← nouveau
     }),
     [],
   );
@@ -25,8 +21,29 @@ export function useEventSlotForm(event, slot, onCancel, onSuccess) {
   const [formData, setFormData] = useState(initialFormData);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [teachers, setTeachers] = useState([]);
   const isEditing = !!(event && slot);
 
+  // Charger la liste des enseignants
+  useEffect(() => {
+    const fetchTeachers = async () => {
+      try {
+        const data = await userService.getTeachers();
+        console.log("data", data);
+        setTeachers(data);
+      } catch (err) {
+        console.error("Erreur lors du chargement des enseignants", err);
+
+        setErrors({
+          fetch: err.message || "Erreur lors du chargement des données",
+        });
+      }
+    };
+
+    fetchTeachers();
+  }, []);
+
+  // Initialiser le formulaire si édition
   useEffect(() => {
     if (isEditing) {
       setFormData({
@@ -36,15 +53,28 @@ export function useEventSlotForm(event, slot, onCancel, onSuccess) {
         start_time: slot.start_time || "19:00",
         end_time: slot.end_time || "22:00",
         is_all_day: slot.is_all_day || false,
+        instructor_ids: slot.instructors?.map((i) => i.id) || [],
       });
     } else {
       resetForm();
     }
   }, [event, slot]);
 
+  // Toggle instructeur
+  const toggleInstructor = (id) => {
+    setFormData((prev) => {
+      const isSelected = prev.instructor_ids.includes(id);
+      const instructor_ids = isSelected
+        ? prev.instructor_ids.filter((i) => i !== id)
+        : [...prev.instructor_ids, id];
+      return { ...prev, instructor_ids };
+    });
+  };
+
+  // Gestion des champs
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    const newValue = type === "checkbox" ? checked : value;
+    let newValue = type === "checkbox" ? checked : value;
 
     setFormData((prev) => {
       const updated = { ...prev, [name]: newValue };
@@ -69,7 +99,6 @@ export function useEventSlotForm(event, slot, onCancel, onSuccess) {
   };
 
   const handleSubmit = async (e) => {
-    console.log("handleSubmit");
     e.preventDefault();
     setErrors({});
 
@@ -88,23 +117,23 @@ export function useEventSlotForm(event, slot, onCancel, onSuccess) {
     try {
       setSubmitting(true);
 
-      console.log("handleSubmit 2");
       if (isEditing) {
-        // EDIT — parallèle, les deux existent déjà, pas de dépendance
         await Promise.all([
           managementService.updateEvent(event.id, eventPayload),
           managementService.updateSlot(slot.id, slotPayload),
         ]);
       } else {
-        // CREATE — séquentiel, le slot a besoin de l'event_id
         const createdEvent = await managementService.createEvent(eventPayload);
-        await managementService.createSlot({
+        const createdSlot = await managementService.createSlot({
           ...slotPayload,
           event_id: createdEvent.id,
         });
+        await managementService.assignInstructors(
+          createdSlot.id,
+          formData.instructor_ids,
+        );
       }
 
-      console.log("handleSubmit 3");
       onSuccess();
     } catch (err) {
       setErrors({
@@ -136,5 +165,7 @@ export function useEventSlotForm(event, slot, onCancel, onSuccess) {
     resetForm,
     setErrors,
     setFormData,
+    teachers, // liste des enseignants
+    toggleInstructor, // fonction pour les boutons
   };
 }

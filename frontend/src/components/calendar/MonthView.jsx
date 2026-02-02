@@ -8,18 +8,6 @@ import {
 import NavControls from "./NavControls";
 import SlotCard from "./SlotCard";
 
-const EVENT_TYPE_COLORS = {
-  private_lesson: "#4ad975",
-  grouped_lesson: "#4a90d9",
-  special: "#e8a838",
-  competition: "#e74c3c",
-  blocked: "#9a9ab0",
-};
-
-function getSlotColor(slot) {
-  return EVENT_TYPE_COLORS[slot.event?.event_type] || "#9a9ab0";
-}
-
 export default function MonthView({ slots = [], currentDate, setCurrentDate }) {
   const [selectedDay, setSelectedDay] = useState(null);
   const currentDt = new Date(currentDate);
@@ -82,7 +70,6 @@ export default function MonthView({ slots = [], currentDate, setCurrentDate }) {
               key={i}
               className={[
                 "month-day",
-                isToday && "today",
                 isSelected && "selected",
                 !isCurrentMonth && "outside",
               ]
@@ -90,19 +77,21 @@ export default function MonthView({ slots = [], currentDate, setCurrentDate }) {
                 .join(" ")}
               onClick={() => isCurrentMonth && setSelectedDay(day)}
             >
-              <div className="month-day-number">{day.getDate()}</div>
+              <div className={`month-day-number ${isToday && "today"}`}>
+                {day.getDate()}
+              </div>
 
               <div className="month-day-slots">
-                {daySlots.slice(0, 2).map((slot) => (
+                {daySlots.slice(0, 5).map((slot) => (
                   <div
                     key={slot.id}
                     className="month-slot-bar"
-                    style={{ background: getSlotColor(slot) }}
+                    data-type={slot.event.event_type}
                   />
                 ))}
 
-                {daySlots.length > 2 && (
-                  <div className="month-slot-more">+{daySlots.length - 2}</div>
+                {daySlots.length > 5 && (
+                  <div className="month-slot-more">+{daySlots.length - 5}</div>
                 )}
               </div>
             </div>
@@ -111,47 +100,52 @@ export default function MonthView({ slots = [], currentDate, setCurrentDate }) {
       </div>
 
       {/* Detail panel */}
-      <div className="month-detail">
+      <div className="month-detail card">
         {selectedDay ? (
-          <div>
-            <div className="calendar-header">
-              <div>
-                <h1 className="calendar-title">
+          <>
+            <div className="calendar-header card-header">
+              <div className="card-title">
+                <h3 className="card-title-text">
                   {DAY_LABELS[
                     selectedDay.getDay() === 0 ? 6 : selectedDay.getDay() - 1
                   ].toLowerCase()}{" "}
                   {selectedDay.getDate()} {MONTH_LABELS[selectedDay.getMonth()]}{" "}
                   {selectedDay.getFullYear()}
-                </h1>
-                <p className="calendar-subtitle">
+                </h3>
+
+                <span className="count-badge">
                   {selectedSlots.length} créneau
                   {selectedSlots.length !== 1 ? "x" : ""}
-                </p>
+                </span>
               </div>
 
-              <button
-                className="month-detail-close"
-                onClick={() => setSelectedDay(null)}
-              >
-                ×
-              </button>
+              <div className="card-actions">
+                <button
+                  className="month-detail-close"
+                  onClick={() => setSelectedDay(null)}
+                >
+                  ×
+                </button>
+              </div>
             </div>
 
-            <div className="month-detail-body">
+            <div className="month-detail-body card-body">
               {selectedSlots.length > 0 ? (
                 selectedSlots.map((slot) => (
                   <SlotCard key={slot.id} slot={slot} />
                 ))
               ) : (
-                <div className="month-detail-empty">Aucun créneau ce jour</div>
+                <div className="info-banner info">Aucun créneau ce jour</div>
               )}
             </div>
-          </div>
+          </>
         ) : (
-          <div className="month-detail-placeholder">
-            <div className="month-detail-icon">📅</div>
-            <div className="month-detail-hint">
-              Sélectionnez un jour pour voir les créneaux
+          <div className="month-detail-placeholder info-card">
+            <div className="info-card-body">
+              <div className="info-icon">📅</div>
+              <p className="info-value">
+                Sélectionnez un jour pour voir les créneaux
+              </p>
             </div>
           </div>
         )}
