@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import { Icons } from "../../../utils/icons";
 import { WEEK_DAYS } from "../../../utils";
-import "../../../styles/feature/recurrences.css";
 
 const FREQUENCY_OPTIONS = [
   { value: "daily", label: "Quotidien" },
@@ -10,12 +9,7 @@ const FREQUENCY_OPTIONS = [
   { value: "monthly", label: "Mensuel" },
 ];
 
-export default function RecurrenceCard({
-  recurrence,
-  onChange,
-  onDelete,
-  saveError,
-}) {
+export default function RecurrenceCard({ recurrence, onChange, saveError }) {
   const [formData, setFormData] = useState({
     frequency: recurrence?.frequency || "weekly",
     interval: recurrence?.interval || 1,
@@ -61,123 +55,76 @@ export default function RecurrenceCard({
     onChange?.(initialData);
   };
 
-  const handleCancel = () => {
-    onChange?.(null);
-  };
-
-  const handleDelete = async () => {
-    if (recurrence?.id) {
-      await onDelete(recurrence.id);
-    } else if (recurrence) {
-      onChange?.(null);
-    }
-  };
-
-  // Vue : Pas de récurrence
+  // Vue : Pas de récurrence - Bouton pour activer
   if (!recurrence) {
     return (
-      <div className="info-card">
-        <div className="info-card-header">
-          <h3>Récurrence</h3>
-          <button
-            className="btn btn-icon-modern card-header-btn"
-            onClick={handleStartEditing}
-          >
-            <Icons.Add />
-          </button>
-        </div>
-        <div className="info-card-body">
-          <p className="text-muted">Aucune récurrence définie</p>
-        </div>
+      <div className="recurrence-empty-state">
+        <button
+          type="button"
+          className="btn btn-secondary btn-block"
+          onClick={handleStartEditing}
+        >
+          <Icons.Add />
+          Ajouter une récurrence
+        </button>
       </div>
     );
   }
 
   // Vue : Formulaire d'édition/création
   return (
-    <div className="info-card">
-      <div className="info-card-header">
-        <div className="info-card-title">
-          <h3>{recurrence.isPending ? "Nouvelle récurrence" : "Récurrence"}</h3>
+    <div className="recurrence-form">
+      {/* Erreurs globales */}
+      {saveError && (
+        <div className="alert alert-error">
+          <Icons.Warning />
+          <span>{saveError}</span>
         </div>
-        <div className="header-actions-group">
-          <button
-            type="button"
-            className="btn btn-icon-modern card-header-btn"
-            onClick={handleDelete}
-            title="Supprimer"
-          >
-            <Icons.Delete />
-          </button>
-          {recurrence.isPending && (
-            <button
-              type="button"
-              className="btn btn-icon-modern card-header-btn"
-              onClick={handleCancel}
-              title="Annuler"
-            >
-              <Icons.Cancel />
-            </button>
-          )}
-        </div>
+      )}
+
+      {/* Fréquence */}
+      <div className="form-group">
+        <label htmlFor="frequency">
+          Type de récurrence <span className="required">*</span>
+        </label>
+        <select
+          id="frequency"
+          className="form-select"
+          value={formData.frequency}
+          onChange={(e) => handleChange("frequency", e.target.value)}
+        >
+          {FREQUENCY_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
       </div>
-      <div className="info-card-body">
-        <div className="entity-form">
-          {/* Erreurs globales */}
-          {saveError && (
-            <div className="alert alert-error">
-              <Icons.Warning />
-              <span>{saveError}</span>
-            </div>
-          )}
 
-          {/* Fréquence */}
-          <div className="form-section">
-            <div className="form-group">
-              <label htmlFor="frequency">
-                Type de récurrence <span className="required">*</span>
-              </label>
-              <select
-                id="frequency"
-                className="form-select"
-                value={formData.frequency}
-                onChange={(e) => handleChange("frequency", e.target.value)}
-              >
-                {FREQUENCY_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Jours de la semaine (si hebdomadaire) */}
-            {formData.frequency === "weekly" && (
-              <div className="form-group">
-                <label>
-                  Jours de la semaine <span className="required">*</span>
-                </label>
-                <div className="days-selector-grid">
-                  {WEEK_DAYS.map((dayLabel, index) => {
-                    const dayIndex = index + 1; // 1=Lun, 2=Mar, ..., 7=Dim
-                    const selected = formData.week_days.includes(dayIndex);
-                    return (
-                      <button
-                        key={dayIndex}
-                        type="button"
-                        className={`day-button ${selected ? "selected" : ""}`}
-                        onClick={() => toggleWeekDay(dayIndex)}
-                      >
-                        {dayLabel}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+      {/* Jours de la semaine (si hebdomadaire) */}
+      {formData.frequency === "weekly" && (
+        <div className="form-group">
+          <label>
+            Jours de la semaine <span className="required">*</span>
+          </label>
+          <div className="days-selector-grid">
+            {WEEK_DAYS.map((dayLabel, index) => {
+              const dayIndex = index + 1; // 1=Lun, 2=Mar, ..., 7=Dim
+              const selected = formData.week_days.includes(dayIndex);
+              return (
+                <button
+                  key={dayIndex}
+                  type="button"
+                  className={`day-button ${selected ? "selected" : ""}`}
+                  onClick={() => toggleWeekDay(dayIndex)}
+                >
+                  {dayLabel}
+                </button>
+              );
+            })}
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -185,6 +132,5 @@ export default function RecurrenceCard({
 RecurrenceCard.propTypes = {
   recurrence: PropTypes.object,
   onChange: PropTypes.func.isRequired,
-  onDelete: PropTypes.func.isRequired,
   saveError: PropTypes.string,
 };

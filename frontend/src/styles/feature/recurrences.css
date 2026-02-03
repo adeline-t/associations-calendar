@@ -1,9 +1,10 @@
 /* Days selector grid */
 .days-selector-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  display: flex;
+  flex-direction: row;
   gap: var(--space-2);
   margin-top: var(--space-1);
+  max-height: 100px;
 }
 
 .day-button {
@@ -21,6 +22,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  max-height: 40px;
 }
 
 .day-button:hover:not(:disabled) {
@@ -39,4 +41,50 @@
 .day-button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+/* Header avec actions */
+.accordion-header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.btn-danger-ghost {
+  background: transparent;
+  color: var(--color-danger);
+  padding: var(--spacing-xs);
+}
+
+.btn-danger-ghost:hover {
+  background-color: var(--color-danger-light);
+}
+
+.badge-pending {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background-color: var(--color-warning-light);
+  color: var(--color-warning);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+/* État vide récurrence */
+.recurrence-empty-state {
+  text-align: center;
+  padding: var(--spacing-md) 0;
+}
+
+.btn-block {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Formulaire récurrence */
+.recurrence-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
 }
