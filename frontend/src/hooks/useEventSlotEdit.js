@@ -62,14 +62,6 @@ export function useEventSlotEdit(event, slot, onSuccess) {
         return oldP && oldP.status !== newP.status;
       });
 
-      console.log("Sync participants:", {
-        toAdd,
-        toRemove,
-        toUpdate,
-        newParticipants,
-        normalizedOldParticipants,
-      });
-
       const promises = [];
 
       // Ajouter nouveaux participants en batch
@@ -115,11 +107,6 @@ export function useEventSlotEdit(event, slot, onSuccess) {
           );
 
           if (participantRecord?.id) {
-            console.log("Updating participant status:", {
-              participantId: participantRecord.id,
-              userId: newP.user_id,
-              newStatus: newP.status,
-            });
             promises.push(
               managementService.updateParticipantStatus(
                 participantRecord.id,
@@ -157,7 +144,7 @@ export function useEventSlotEdit(event, slot, onSuccess) {
         start_time: formData.is_all_day ? null : formData.start_time,
         end_time: formData.is_all_day ? null : formData.end_time,
         is_all_day: formData.is_all_day,
-        slot_status: SLOT_STATUSES.SCHEDULED,
+        slot_status: formData.slot_status,
       };
 
       try {

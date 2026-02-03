@@ -1,6 +1,6 @@
 // hooks/useEventSlotFormData.js
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { EVENT_TYPES, getTodayISO } from "../utils/index.js";
+import { EVENT_TYPES, getTodayISO, SLOT_STATUSES } from "../utils/index.js";
 import { validateEventForm } from "../utils/validators.js";
 
 /**
@@ -19,6 +19,7 @@ export function useEventSlotFormData(event = null, slot = null) {
       is_all_day: false,
       instructor_ids: [],
       participants: [], // { user_id, status }
+      slot_status: SLOT_STATUSES.SCHEDULED,
     }),
     [],
   );
@@ -52,6 +53,7 @@ export function useEventSlotFormData(event = null, slot = null) {
         is_all_day: slot.is_all_day || false,
         instructor_ids: instructorIds,
         participants: participants,
+        slot_status: slot.slot_status || SLOT_STATUSES.SCHEDULED,
       });
 
       setInitialInstructorIds(instructorIds);

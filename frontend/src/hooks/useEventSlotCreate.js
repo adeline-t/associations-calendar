@@ -22,7 +22,7 @@ export function useEventSlotCreate(onSuccess) {
         start_time: formData.is_all_day ? null : formData.start_time,
         end_time: formData.is_all_day ? null : formData.end_time,
         is_all_day: formData.is_all_day,
-        slot_status: SLOT_STATUSES.SCHEDULED,
+        slot_status: formData.slot_status,
       };
 
       try {

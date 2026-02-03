@@ -169,7 +169,6 @@ export const isGroupedLesson = (event) =>
 export const SLOT_STATUSES = {
   SCHEDULED: "scheduled",
   CONFIRMED: "confirmed",
-  COMPLETED: "completed",
   CANCELLED: "cancelled",
 };
 
@@ -185,12 +184,6 @@ const SLOT_STATUS_CONFIG = {
     label: "Confirmé",
     icon: Icons.Check,
     description: "Confirmé",
-  },
-  [SLOT_STATUSES.COMPLETED]: {
-    value: "completed",
-    label: "Terminé",
-    icon: Icons.CheckCircle,
-    description: "Terminé",
   },
   [SLOT_STATUSES.CANCELLED]: {
     value: "cancelled",

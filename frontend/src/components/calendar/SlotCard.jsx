@@ -9,6 +9,7 @@ import {
   formatDate,
   getEventTypeLabel,
   Icons,
+  PARTICIPANT_STATUSES,
 } from "../../utils";
 import DomainBadge from "../common/DomainBadge.jsx";
 import { useAppMode } from "../../context/AppMode.jsx";
@@ -28,7 +29,9 @@ export default function SlotCard({
   const blocked = isBlockedEvent(event);
 
   // Participants (non annulés)
-  const participants = (slot.participants || []).filter((p) => !p.is_cancelled);
+  const participants = (slot.participants || []).filter(
+    (p) => p.status !== PARTICIPANT_STATUSES.CANCELLED,
+  );
   const participantCount = participants.length;
 
   // Instructors

@@ -1,3 +1,5 @@
+import { getStatusLabel, SLOT_STATUSES, STATUS_TYPES } from "../../../utils";
+
 // components/forms/EventSlotCard/EventDetailsForm.jsx
 export default function EventSlotDetailCard({
   formData,
@@ -124,7 +126,7 @@ export default function EventSlotDetailCard({
 
       {/* Instructors */}
       <div className="form-group">
-        <label>Instructeurs</label>
+        <label>Animteur</label>
         <div className="instructors-buttons">
           {instructors.map((t) => {
             const selected = formData.instructor_ids.includes(t.id);
@@ -136,6 +138,28 @@ export default function EventSlotDetailCard({
                 onClick={() => toggleInstructor(t.id)}
               >
                 {t.first_name} {t.last_name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Status */}
+      <div className="form-group">
+        <label>Satut</label>
+        <div className="instructors-buttons">
+          {Object.values(SLOT_STATUSES).map((status) => {
+            const selected = formData.slot_status === status;
+            return (
+              <button
+                id="slot_status"
+                name="slot_status"
+                value={status}
+                type="button"
+                className={`instructor-btn ${selected ? "selected" : ""}`}
+                onClick={handleChange}
+              >
+                {getStatusLabel(status)}
               </button>
             );
           })}
