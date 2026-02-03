@@ -99,6 +99,14 @@
   align-items: center;
 }
 
+.card-header-btn {
+  color: var(--color-text);
+}
+
+.card-header-btn:hover {
+  color: var(--color-primary);
+}
+
 /* ============================================
    INFO + DATA CARDS
 ============================================ */

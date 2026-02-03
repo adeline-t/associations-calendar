@@ -7,11 +7,9 @@ import AvailableUserChip from "./AvailableUserChip";
 export default function AvailableUsersCard({ users, onAddUser }) {
   return (
     <div className="card">
-      <div className="card-header">
-        <h3>
-          <Icons.Add />
-          Utilisateurs disponibles ({users.length})
-        </h3>
+      <div className="card-title">
+        <Icons.Add />
+        <h3>Utilisateurs disponibles ({users.length})</h3>
       </div>
       <div className="card-body">
         {users.length === 0 ? (

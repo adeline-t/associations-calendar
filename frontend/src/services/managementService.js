@@ -89,7 +89,11 @@ export const managementService = {
 
   // -----------------
   // Recurrences
-  getAllRecurrences: () => api.get("/recurrences").then((r) => r.data),
+  // GET /recurrences?event_id=X
+  getAllRecurrences: (eventId = null) => {
+    const params = eventId ? { event_id: eventId } : {};
+    return api.get("/recurrences", { params }).then((r) => r.data);
+  },
   getRecurrence: (id) => api.get(`/recurrences/${id}`).then((r) => r.data),
   createRecurrence: (payload) =>
     api.post("/recurrences", payload).then((r) => r.data),

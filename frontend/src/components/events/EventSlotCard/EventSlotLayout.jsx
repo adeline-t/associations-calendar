@@ -3,6 +3,7 @@ import { Icons } from "../../../utils/icons";
 import ParticipantsCard from "./ParticipantsCard";
 import AvailableUsersCard from "./AvailableUsersCard";
 import EventSlotDetailCard from "./EventSlotDetailCard";
+import RecurrenceCard from "./RecurrenceCard";
 
 export default function EventSlotLayout({
   loading,
@@ -15,6 +16,10 @@ export default function EventSlotLayout({
   displayedParticipants,
   availableUsers,
   currentUserId,
+  recurrence,
+  onRecurrenceChange,
+  onDeleteRecurrence,
+  recurrenceError,
 }) {
   if (loading) {
     return <div className="modal-overlay">Chargement…</div>;
@@ -37,16 +42,26 @@ export default function EventSlotLayout({
         {/* Body */}
         <div className="modal-body">
           <form onSubmit={onSubmit}>
-            {/* SIDEBAR FORM (inchangée, juste déplacée ici) */}
+            {/* SIDEBAR FORM */}
             <div className="modal-card-grid">
-              <EventSlotDetailCard
-                formData={form.formData}
-                errors={form.errors}
-                handleChange={form.handleChange}
-                toggleInstructor={form.toggleInstructor}
-                instructors={data.teachers}
-                eventTypeOptions={eventTypeOptions}
-              />
+              <div className="modal-card-sidebar">
+                <EventSlotDetailCard
+                  formData={form.formData}
+                  errors={form.errors}
+                  handleChange={form.handleChange}
+                  toggleInstructor={form.toggleInstructor}
+                  instructors={data.teachers}
+                  eventTypeOptions={eventTypeOptions}
+                />
+
+                <RecurrenceCard
+                  recurrence={recurrence}
+                  onChange={onRecurrenceChange}
+                  onDelete={onDeleteRecurrence}
+                  saveError={recurrenceError}
+                />
+              </div>
+
               <div className="modal-card-main">
                 {/* MAIN */}
                 <ParticipantsCard

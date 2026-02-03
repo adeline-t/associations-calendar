@@ -13,7 +13,7 @@ const RECURRENCE_FREQUENCIES = ["daily", "weekly", "monthly"];
 
 export async function handleRecurrences(request, env, path) {
   const db = getServiceRoleDatabase(env);
-  
+
   // Parse path: /api/recurrences, /api/recurrences/23, /api/recurrences/23/generate
   const parts = path.split("/").filter(Boolean);
   const recurrenceId = parts[2] ? parseInt(parts[2], 10) : null;
@@ -26,23 +26,32 @@ export async function handleRecurrences(request, env, path) {
 
   try {
     // -----------------------------
-    // GET /api/recurrences
+    // GET /api/recurrences?event_id=X
     // -----------------------------
     if (request.method === "GET" && !recurrenceId) {
-      const { data, error } = await db
+      const url = new URL(request.url);
+      const eventId = url.searchParams.get("event_id");
+
+      let query = db
         .from("recurrences")
-        .select(
-          `
-          *,
-          recurrence_participants(
-            id,
-            user_id,
-            users(id, first_name, last_name, user_type)
-          )
-        `,
-        )
+        .select("*")
         .is("deleted_at", null)
         .order("created_at", { ascending: false });
+
+      // Filtrer par event_id si fourni
+      if (eventId) {
+        const eventIdNum = parseInt(eventId, 10);
+        if (isNaN(eventIdNum)) {
+          return jsonResponse(
+            { error: "event_id invalide" },
+            400,
+            getSecurityHeaders(),
+          );
+        }
+        query = query.eq("event_id", eventIdNum);
+      }
+
+      const { data, error } = await query;
 
       if (error) return handleDatabaseError(error, "recurrences.list", env);
       return jsonResponse(data || [], 200, getSecurityHeaders());
@@ -54,16 +63,7 @@ export async function handleRecurrences(request, env, path) {
     if (request.method === "GET" && recurrenceId && !action) {
       const { data, error } = await db
         .from("recurrences")
-        .select(
-          `
-          *,
-          recurrence_participants(
-            id,
-            user_id,
-            users(id, first_name, last_name, user_type)
-          )
-        `,
-        )
+        .select("*")
         .eq("id", recurrenceId)
         .is("deleted_at", null)
         .single();
@@ -84,7 +84,7 @@ export async function handleRecurrences(request, env, path) {
           getSecurityHeaders(),
         );
 
-      const missing = validateRequired(["frequency"], body);
+      const missing = validateRequired(["frequency", "event_id"], body);
       if (missing)
         return jsonResponse(
           { error: `Champs requis: ${missing}` },
@@ -113,9 +113,56 @@ export async function handleRecurrences(request, env, path) {
         }
       }
 
+      // Validation des week_days pour récurrence weekly
+      if (body.frequency === "weekly") {
+        if (
+          !body.week_days ||
+          !Array.isArray(body.week_days) ||
+          body.week_days.length === 0
+        ) {
+          return jsonResponse(
+            { error: "week_days requis pour récurrence hebdomadaire" },
+            400,
+            getSecurityHeaders(),
+          );
+        }
+        // Vérifier que tous les jours sont entre 1 et 7
+        if (
+          !body.week_days.every(
+            (day) => Number.isInteger(day) && day >= 1 && day <= 7,
+          )
+        ) {
+          return jsonResponse(
+            {
+              error:
+                "week_days doit contenir des entiers entre 1 (lundi) et 7 (dimanche)",
+            },
+            400,
+            getSecurityHeaders(),
+          );
+        }
+      }
+
+      // Validation des horaires
+      if (!body.is_all_day) {
+        const missingTime = validateRequired(["start_time", "end_time"], body);
+        if (missingTime) {
+          return jsonResponse(
+            { error: `Horaires requis si is_all_day=false: ${missingTime}` },
+            400,
+            getSecurityHeaders(),
+          );
+        }
+      }
+
       const insertData = {
+        event_id: body.event_id,
         frequency: body.frequency,
         interval: body.interval ?? 1,
+        week_days: body.frequency === "weekly" ? body.week_days : [],
+        is_all_day: body.is_all_day ?? false,
+        start_time: body.is_all_day ? null : body.start_time,
+        end_time: body.is_all_day ? null : body.end_time,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         deleted_at: null,
@@ -131,50 +178,7 @@ export async function handleRecurrences(request, env, path) {
       if (recurrenceError)
         return handleDatabaseError(recurrenceError, "recurrences.create", env);
 
-      // Ajouter les participants si fournis
-      if (body.participant_ids && Array.isArray(body.participant_ids)) {
-        const participantsToAdd = body.participant_ids
-          .filter((userId) => Number.isInteger(userId))
-          .map((userId) => ({
-            recurrence_id: recurrence.id,
-            user_id: userId,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          }));
-
-        if (participantsToAdd.length > 0) {
-          const { error: participantsError } = await db
-            .from("recurrence_participants")
-            .insert(participantsToAdd);
-
-          if (participantsError)
-            console.error(
-              "Error adding participants:",
-              participantsError.message,
-            );
-        }
-      }
-
-      // Récupérer la récurrence avec ses participants
-      const { data: fullRecurrence, error: fullError } = await db
-        .from("recurrences")
-        .select(
-          `
-          *,
-          recurrence_participants(
-            id,
-            user_id,
-            users(id, first_name, last_name, user_type)
-          )
-        `,
-        )
-        .eq("id", recurrence.id)
-        .single();
-
-      if (fullError)
-        return handleDatabaseError(fullError, "recurrences.get", env);
-
-      return jsonResponse(fullRecurrence, 201, getSecurityHeaders());
+      return jsonResponse(recurrence, 201, getSecurityHeaders());
     }
 
     // -----------------------------
@@ -214,6 +218,48 @@ export async function handleRecurrences(request, env, path) {
         updateData.interval = interval;
       }
 
+      if (body.week_days !== undefined) {
+        if (!Array.isArray(body.week_days)) {
+          return jsonResponse(
+            { error: "week_days doit être un tableau" },
+            400,
+            getSecurityHeaders(),
+          );
+        }
+        if (
+          body.week_days.length > 0 &&
+          !body.week_days.every(
+            (day) => Number.isInteger(day) && day >= 1 && day <= 7,
+          )
+        ) {
+          return jsonResponse(
+            {
+              error:
+                "week_days doit contenir des entiers entre 1 (lundi) et 7 (dimanche)",
+            },
+            400,
+            getSecurityHeaders(),
+          );
+        }
+        updateData.week_days = body.week_days;
+      }
+
+      if (body.is_all_day !== undefined) {
+        updateData.is_all_day = body.is_all_day;
+        if (body.is_all_day) {
+          updateData.start_time = null;
+          updateData.end_time = null;
+        }
+      }
+
+      if (body.start_time !== undefined) {
+        updateData.start_time = body.start_time;
+      }
+
+      if (body.end_time !== undefined) {
+        updateData.end_time = body.end_time;
+      }
+
       // Mettre à jour la récurrence
       const { data, error } = await db
         .from("recurrences")
@@ -225,57 +271,7 @@ export async function handleRecurrences(request, env, path) {
 
       if (error) return handleDatabaseError(error, "recurrences.update", env);
 
-      // Gérer la mise à jour des participants si fournie
-      if (body.participant_ids && Array.isArray(body.participant_ids)) {
-        // Supprimer tous les participants existants
-        await db
-          .from("recurrence_participants")
-          .delete()
-          .eq("recurrence_id", recurrenceId);
-
-        // Ajouter les nouveaux participants
-        const participantsToAdd = body.participant_ids
-          .filter((userId) => Number.isInteger(userId))
-          .map((userId) => ({
-            recurrence_id: recurrenceId,
-            user_id: userId,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          }));
-
-        if (participantsToAdd.length > 0) {
-          const { error: participantsError } = await db
-            .from("recurrence_participants")
-            .insert(participantsToAdd);
-
-          if (participantsError)
-            console.error(
-              "Error updating participants:",
-              participantsError.message,
-            );
-        }
-      }
-
-      // Récupérer la récurrence avec ses participants
-      const { data: fullRecurrence, error: fullError } = await db
-        .from("recurrences")
-        .select(
-          `
-          *,
-          recurrence_participants(
-            id,
-            user_id,
-            users(id, first_name, last_name, user_type)
-          )
-        `,
-        )
-        .eq("id", recurrenceId)
-        .single();
-
-      if (fullError)
-        return handleDatabaseError(fullError, "recurrences.get", env);
-
-      return jsonResponse(fullRecurrence, 200, getSecurityHeaders());
+      return jsonResponse(data, 200, getSecurityHeaders());
     }
 
     // -----------------------------
@@ -284,10 +280,7 @@ export async function handleRecurrences(request, env, path) {
     if (request.method === "DELETE" && recurrenceId && !action) {
       const { data, error } = await db
         .from("recurrences")
-        .update({
-          deleted_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
+        .delete()
         .eq("id", recurrenceId)
         .is("deleted_at", null)
         .select()
@@ -295,7 +288,6 @@ export async function handleRecurrences(request, env, path) {
 
       if (error) return handleDatabaseError(error, "recurrences.delete", env);
 
-      // Les participants seront supprimés en cascade (ON DELETE CASCADE)
       return jsonResponse(
         { message: "Récurrence supprimée", recurrence: data },
         200,

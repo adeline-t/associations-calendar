@@ -1,0 +1,42 @@
+/* Days selector grid */
+.days-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.day-button {
+  position: relative;
+  aspect-ratio: 1;
+  padding: var(--space-2);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.day-button:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: rgba(190, 26, 34, 0.05);
+  transform: translateY(-2px);
+}
+
+.day-button.selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-md);
+}
+
+.day-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

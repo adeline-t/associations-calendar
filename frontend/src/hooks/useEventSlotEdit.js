@@ -124,9 +124,14 @@ export function useEventSlotEdit(event, slot, onSuccess) {
     [slot],
   );
 
-  // Mise à jour de l'event/slot
+  // Mise à jour de l'event/slot/recurrence
   const updateEventSlot = useCallback(
-    async (formData, initialInstructorIds, initialParticipants) => {
+    async (
+      formData,
+      initialInstructorIds,
+      initialParticipants,
+      saveRecurrenceFn = null,
+    ) => {
       if (!event || !slot) {
         throw new Error("Event et Slot requis pour l'édition");
       }
@@ -141,8 +146,12 @@ export function useEventSlotEdit(event, slot, onSuccess) {
 
       const slotPayload = {
         slot_date: formData.slot_date,
-        start_time: formData.is_all_day ? null : formData.start_time,
-        end_time: formData.is_all_day ? null : formData.end_time,
+        start_time:
+          formData.is_all_day || !formData.start_time
+            ? null
+            : formData.start_time,
+        end_time:
+          formData.is_all_day || !formData.end_time ? null : formData.end_time,
         is_all_day: formData.is_all_day,
         slot_status: formData.slot_status,
       };
@@ -154,7 +163,21 @@ export function useEventSlotEdit(event, slot, onSuccess) {
           managementService.updateSlot(slot.id, slotPayload),
         ]);
 
-        // 2. Synchroniser instructeurs et participants en parallèle
+        // 2. Sauvegarder la récurrence si la fonction est fournie
+        let savedRecurrence = null;
+        if (saveRecurrenceFn && typeof saveRecurrenceFn === "function") {
+          try {
+            const result = await saveRecurrenceFn(formData); // Passer formData
+            savedRecurrence = result?.data || null;
+          } catch (recurrenceError) {
+            console.error(
+              "Erreur sauvegarde récurrence (non bloquant):",
+              recurrenceError,
+            );
+          }
+        }
+
+        // 3. Synchroniser instructeurs et participants en parallèle
         await Promise.all([
           syncInstructors(
             slot.id,
@@ -165,7 +188,7 @@ export function useEventSlotEdit(event, slot, onSuccess) {
         ]);
 
         if (onSuccess) {
-          onSuccess();
+          onSuccess({ recurrence: savedRecurrence });
         }
       } catch (err) {
         const errorMessage = err.message || "Erreur lors de la modification";

@@ -8,7 +8,7 @@ export function useEventSlotCreate(onSuccess) {
   const [error, setError] = useState(null);
 
   const createEventSlot = useCallback(
-    async (formData) => {
+    async (formData, createPendingRecurrenceFn = null) => {
       setSubmitting(true);
       setError(null);
 
@@ -35,7 +35,26 @@ export function useEventSlotCreate(onSuccess) {
           event_id: createdEvent.id,
         });
 
-        // 3. Ajouter instructeurs et participants en parallèle
+        // 3. Créer la récurrence pending si la fonction est fournie
+        let createdRecurrence = null;
+        if (
+          createPendingRecurrenceFn &&
+          typeof createPendingRecurrenceFn === "function"
+        ) {
+          try {
+            createdRecurrence = await createPendingRecurrenceFn(
+              createdEvent.id,
+              slotPayload, // Passer slotPayload
+            );
+          } catch (recurrenceError) {
+            console.error(
+              "Erreur création récurrence (non bloquant):",
+              recurrenceError,
+            );
+          }
+        }
+
+        // 4. Ajouter instructeurs et participants en parallèle
         const promises = [];
 
         if (formData.instructor_ids.length > 0) {
@@ -59,10 +78,18 @@ export function useEventSlotCreate(onSuccess) {
         await Promise.all(promises);
 
         if (onSuccess) {
-          onSuccess({ event: createdEvent, slot: createdSlot });
+          onSuccess({
+            event: createdEvent,
+            slot: createdSlot,
+            recurrence: createdRecurrence,
+          });
         }
 
-        return { event: createdEvent, slot: createdSlot };
+        return {
+          event: createdEvent,
+          slot: createdSlot,
+          recurrence: createdRecurrence,
+        };
       } catch (err) {
         const errorMessage = err.message || "Erreur lors de la création";
         setError(errorMessage);
